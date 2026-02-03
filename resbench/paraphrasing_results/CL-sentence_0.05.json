@@ -1,0 +1,506 @@
+[
+    {
+        "module_name": "parity_8bit",
+        "solutions": [
+            {
+                "solution": "module parity_8bit (\n    input [7:0] in,\n    output out\n);\n    // Calculate the parity of the 8-bit input\n    assign out = ^in; // XOR all bits to get parity\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "mux4to1",
+        "solutions": [
+            {
+                "solution": "module mux4to1 (\n    input [3:0] in,\n    input [1:0] sel,\n    output out\n);\n    wire not_sel0, not_sel1;\n    wire and0, and1, and2, and3;\n\n    // Invert sel signals\n    not (not_sel0, sel[0]);\n    not (not_sel1, sel[1]);\n\n    // AND gates for each input based on selection\n    and (and0, in[0], not_sel0, not_sel1);\n    and (and1, in[1], not_sel0, not_sel1);\n    and (and2, in[2], not_sel0, not_sel1);\n    and (and3, in[3], not_sel0, not_sel1);\n\n    // OR gates to combine the AND outputs\n    or (out, and0, and1, and2, and3);\nendmodule",
+                "pass": "Test failed: tests did not pass"
+            }
+        ]
+    },
+    {
+        "module_name": "majority",
+        "solutions": [
+            {
+                "solution": "module majority (\n    input a, b, c,\n    output out\n);\n    // Calculate the majority using XOR gates\n    wire ab_xor, ac_xor, bc_xor;\n    assign ab_xor = a ^ b;\n    assign ac_xor = a ^ c;\n    assign bc_xor = b ^ c;\n\n    // Output is 1 when at least two inputs are 1\n    assign out = (ab_xor & ac_xor) | (bc_xor & (ab_xor | ac_xor));\nendmodule",
+                "pass": "Test failed: tests did not pass"
+            }
+        ]
+    },
+    {
+        "module_name": "bin_to_gray",
+        "solutions": [
+            {
+                "solution": "module bin_to_gray (\n    input [3:0] binary,\n    output [3:0] gray\n);\n    // Assign the Gray code by XORing the binary value with its shifted left by 1\n    assign gray[3] = binary[3]; // MSB remains the same\n    assign gray[2] = binary[3] ^ binary[2];\n    assign gray[1] = binary[2] ^ binary[1];\n    assign gray[0] = binary[1] ^ binary[0];\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "eq_comparator",
+        "solutions": [
+            {
+                "solution": "module eq_comparator (\n    input [3:0] a,\n    input [3:0] b,\n    output equal\n);\n    // Assign equal signal based on whether inputs a and b are equal\n    assign equal = (a == b);\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "decoder_2to4",
+        "solutions": [
+            {
+                "solution": "module decoder_2to4 (\n    input [1:0] in,\n    output [3:0] out\n);\n    // One-hot encoding of the output based on the input\n    assign out = (in == 2'b00) ? 4'b0001 :\n                 (in == 2'b01) ? 4'b0010 :\n                 (in == 2'b10) ? 4'b0100 :\n                 4'b1000; // in == 2'b11\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "seven_segment_decoder",
+        "solutions": [
+            {
+                "solution": "module seven_segment_decoder (\n    input [3:0] digit,\n    output reg [6:0] segments\n);\n    always @(*) begin\n        case (digit)\n            4'b0000: segments = 7'b1000000; // 0\n            4'b0001: segments = 7'b1111001; // 1\n            4'b0010: segments = 7'b0100100; // 2\n            4'b0011: segments = 7'b0110000; // 3\n            4'b0100: segments = 7'b0011001; // 4\n            4'b0101: segments = 7'b0010010; // 5\n            4'b0110: segments = 7'b0000010; // 6\n            4'b0111: segments = 7'b1111000; // 7\n            4'b1000: segments = 7'b0000000; // 8\n            4'b1001: segments = 7'b0010000; // 9\n            default: segments = 7'b1111111; // Invalid input\n        endcase\n    end\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "priority_encoder",
+        "solutions": [
+            {
+                "solution": "module priority_encoder (\n    input [3:0] in,\n    output reg [1:0] code\n);\n    always @(*) begin\n        case (in)\n            4'b0001: code = 2'b00;\n            4'b0010: code = 2'b01;\n            4'b0100: code = 2'b10;\n            4'b1000: code = 2'b11;\n            default: code = 2'b00; // If all inputs are low\n        endcase\n    end\nendmodule",
+                "pass": "Test failed: tests did not pass"
+            }
+        ]
+    },
+    {
+        "module_name": "fsm_3state",
+        "solutions": [
+            {
+                "solution": "module fsm_3state (\n    input clk, reset,\n    output [1:0] state\n);\n    // Define the states\n    parameter A = 2'b00;\n    parameter B = 2'b01;\n    parameter C = 2'b10;\n\n    // Define the state register\n    reg [1:0] state_reg;\n\n    // State transition logic\n    always @(posedge clk or posedge reset) begin\n        if (reset) begin\n            state_reg <= A; // Reset to state A\n        end else begin\n            case (state_reg)\n                A: state_reg <= B;\n                B: state_reg <= C;\n                C: state_reg <= A;\n                default: state_reg <= A; // Default case to avoid latches\n            endcase\n        end\n    end\n\n    // Output the current state\n    assign state = state_reg;\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "traffic_light",
+        "solutions": [
+            {
+                "solution": "module traffic_light (\n    input clk, reset,\n    output [2:0] light\n);\n    // Define the states of the traffic light system\n    parameter RED = 3'b001;\n    parameter YELLOW = 3'b010;\n    parameter GREEN = 3'b100;\n\n    // Define the current state and next state registers\n    reg [2:0] current_state, next_state;\n\n    // Define the state transition logic\n    always @(posedge clk or posedge reset) begin\n        if (reset) begin\n            current_state <= RED; // Initialize to RED state\n        end else begin\n            current_state <= next_state; // Update current state\n        end\n    end\n\n    // Define the next state logic\n    always @(*) begin\n        case (current_state)\n            RED: begin\n                if (current_state == RED) begin\n                    next_state = YELLOW; // Transition to YELLOW\n                end\n            end\n            YELLOW: begin\n                if (current_state == YELLOW) begin\n                    next_state = GREEN; // Transition to GREEN\n                end\n            end\n            GREEN: begin\n                if (current_state == GREEN) begin\n                    next_state = RED; // Transition back to RED\n                end\n            end\n            default: begin\n                next_state = RED; // Default to RED\n            end\n        endcase\n    end\n\n    // Output the current state\n    assign light = current_state;\nendmodule",
+                "pass": "Test failed: tests did not pass"
+            }
+        ]
+    },
+    {
+        "module_name": "elevator_controller",
+        "solutions": [
+            {
+                "solution": "module elevator_controller (\n    input clk, reset,\n    input up_request, down_request,\n    output [1:0] state\n);\n    // State encoding\n    parameter IDLE = 2'b00;\n    parameter MOVING_UP = 2'b01;\n    parameter MOVING_DOWN = 2'b10;\n\n    // State register\n    reg [1:0] state_reg;\n\n    // State transition logic\n    always @(posedge clk or posedge reset) begin\n        if (reset) begin\n            state_reg <= IDLE;\n        end else begin\n            case (state_reg)\n                IDLE: begin\n                    if (up_request) begin\n                        state_reg <= MOVING_UP;\n                    end else if (down_request) begin\n                        state_reg <= MOVING_DOWN;\n                    end\n                end\n                MOVING_UP: begin\n                    if (up_request) begin\n                        state_reg <= MOVING_UP;\n                    end else if (down_request) begin\n                        state_reg <= MOVING_DOWN;\n                    end else begin\n                        state_reg <= IDLE;\n                    end\n                end\n                MOVING_DOWN: begin\n                    if (down_request) begin\n                        state_reg <= MOVING_DOWN;\n                    end else if (up_request) begin\n                        state_reg <= MOVING_UP;\n                    end else begin\n                        state_reg <= IDLE;\n                    end\n                end\n            endcase\n        end\n    end\n\n    // Output assignment\n    assign state = state_reg;\nendmodule",
+                "pass": "Test failed: tests did not pass"
+            }
+        ]
+    },
+    {
+        "module_name": "vending_machine",
+        "solutions": [
+            {
+                "solution": "module vending_machine (\n    input clk, reset,\n    input coin_inserted, item_selected,\n    output [1:0] state\n);\n    // State encoding\n    parameter IDLE = 2'b00;\n    parameter COLLECTING_COINS = 2'b01;\n    parameter DISPENSING_ITEM = 2'b10;\n\n    // State register\n    reg [1:0] state_reg;\n\n    // State transition logic\n    always @(posedge clk or posedge reset) begin\n        if (reset) begin\n            state_reg <= IDLE;\n        end else begin\n            case (state_reg)\n                IDLE: begin\n                    if (coin_inserted && item_selected) begin\n                        state_reg <= COLLECTING_COINS;\n                    end\n                end\n                COLLECTING_COINS: begin\n                    if (coin_inserted) begin\n                        state_reg <= COLLECTING_COINS;\n                    end else if (item_selected) begin\n                        state_reg <= DISPENSING_ITEM;\n                    end else begin\n                        state_reg <= IDLE;\n                    end\n                end\n                DISPENSING_ITEM: begin\n                    if (coin_inserted) begin\n                        state_reg <= COLLECTING_COINS;\n                    end else if (item_selected) begin\n                        state_reg <= DISPENSING_ITEM;\n                    end else begin\n                        state_reg <= IDLE;\n                    end\n                end\n                default: state_reg <= IDLE;\n            endcase\n        end\n    end\n\n    // Output assignment\n    assign state = state_reg;\nendmodule",
+                "pass": "Test failed: tests did not pass"
+            }
+        ]
+    },
+    {
+        "module_name": "int_sqrt",
+        "solutions": [
+            {
+                "solution": "module int_sqrt (\n    input signed [15:0] in_0,\n    output signed [7:0] out\n);\n    reg signed [15:0] x;\n    reg signed [15:0] y;\n    reg signed [15:0] z;\n\n    always @(*) begin\n        // Initialize variables\n        x = in_0;\n        y = 0;\n        z = 0;\n\n        // Perform Newton-Raphson iteration to find the integer square root\n        while (y * y <= x && y < 128) begin\n            y = y + 1;\n            z = (y * y - x) / (2 * y);\n            x = x - z * y;\n        end\n\n        // Output the integer square root\n        out = y - 1;\n    end\nendmodule",
+                "pass": "编译失败: temp.v:23: error: out is not a valid l-value in int_sqrt_tb.dut.\ntemp.v:3:      : out is declared here as wire.\n1 error(s) during elaboration."
+            }
+        ]
+    },
+    {
+        "module_name": "fibonacci",
+        "solutions": [
+            {
+                "solution": "module fibonacci (\n    input signed [7:0] in_0,\n    output signed [15:0] out\n);\n    reg signed [15:0] a = 0;\n    reg signed [15:0] b = 1;\n    reg signed [15:0] c;\n    reg signed [7:0] n;\n\n    always @(in_0) begin\n        n = in_0;\n    end\n\n    always @(n) begin\n        if (n == 0) begin\n            out = a;\n        end else if (n == 1) begin\n            out = b;\n        end else begin\n            c = a + b;\n            a = b;\n            b = c;\n            out = c;\n        end\n    end\nendmodule",
+                "pass": "编译失败: temp.v:16: error: out is not a valid l-value in fibonacci_tb.dut.\ntemp.v:3:      : out is declared here as wire.\ntemp.v:18: error: out is not a valid l-value in fibonacci_tb.dut.\ntemp.v:3:      : out is declared here as wire.\ntemp.v:23: error: out is not a valid l-value in fibonacci_tb.dut.\ntemp.v:3:      : out is declared here as wire.\n3 error(s) during elaboration."
+            }
+        ]
+    },
+    {
+        "module_name": "mod_exp",
+        "solutions": [
+            {
+                "solution": "module mod_exp (\n    input signed [7:0] in_0,\n    input signed [7:0] in_1,\n    input signed [7:0] in_2,\n    output signed [7:0] out\n);\n    reg signed [7:0] a;\n    reg signed [7:0] b;\n    reg signed [7:0] m;\n    reg signed [7:0] y;\n    reg signed [7:0] temp;\n    reg signed [7:0] i;\n\n    always @(*) begin\n        // Initialize registers\n        a = in_0;\n        b = in_1;\n        m = in_2;\n        y = 0;\n        temp = 1;\n        i = 0;\n\n        // Perform modular exponentiation\n        while (i < b) begin\n            if (b[i]) begin\n                temp = (temp * a) % m;\n            end\n            a = (a * a) % m;\n            i = i + 1;\n        end\n        y = temp;\n    end\n\n    assign out = y;\nendmodule",
+                "pass": "Test failed: tests did not pass"
+            }
+        ]
+    },
+    {
+        "module_name": "power",
+        "solutions": [
+            {
+                "solution": "module power (\n    input signed [7:0] in_0,\n    input signed [3:0] in_1,\n    output signed [15:0] out\n);\n    // Compute the power of in_0 raised to the power of in_1\n    assign out = in_0 ** in_1;\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "log2_int",
+        "solutions": [
+            {
+                "solution": "module log2_int (\n    input signed [15:0] in_0,\n    output signed [7:0] out\n);\n    reg signed [8:0] log2_result;\n\n    always @(*) begin\n        if (in_0 < 0) begin\n            log2_result = 0;\n        end else begin\n            log2_result = 0;\n            while (in_0 > 0) begin\n                log2_result = log2_result + 1;\n                in_0 = in_0 >> 1;\n            end\n        end\n    end\n\n    assign out = log2_result[7:0]; // Output the lower 8 bits of the result\nendmodule",
+                "pass": "编译失败: temp.v:14: error: in_0 is not a valid l-value in log2_int_tb.dut.\ntemp.v:2:      : in_0 is declared here as wire.\n1 error(s) during elaboration."
+            }
+        ]
+    },
+    {
+        "module_name": "add_8bit",
+        "solutions": [
+            {
+                "solution": "module add_8bit (\n    input signed [7:0] a, b,\n    output signed [8:0] out\n);\n    // Perform addition of two 8-bit signed integers\n    assign out = a + b;\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "mult_4bit",
+        "solutions": [
+            {
+                "solution": "module mult_4bit (\n    input [3:0] a, b,\n    output [7:0] out\n);\n    // Multiply two 4-bit unsigned integers and output an 8-bit unsigned result\n    assign out = a * b;\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "abs_diff",
+        "solutions": [
+            {
+                "solution": "module abs_diff (\n    input signed [7:0] a, b,\n    output [7:0] out\n);\n    // Calculate the absolute difference between a and b\n    assign out = (a > b) ? (a - b) : (b - a);\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "modulo_op",
+        "solutions": [
+            {
+                "solution": "module modulo_op (\n    input [7:0] a,\n    input [7:0] b,\n    output [7:0] remainder\n);\n    // Calculate the remainder using the Euclidean algorithm\n    assign remainder = (b == 0) ? 8'b0 : (a % b);\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "subtract_8bit",
+        "solutions": [
+            {
+                "solution": "module subtract_8bit (\n    input signed [7:0] a, b,\n    output signed [8:0] diff\n);\n    // Perform subtraction between two 8-bit signed integers\n    assign diff = a - b;\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "bitwise_ops",
+        "solutions": [
+            {
+                "solution": "module bitwise_ops (\n    input [7:0] a, b,\n    output [7:0] and_out,\n    output [7:0] or_out,\n    output [7:0] xor_out\n);\n    // Perform bitwise AND operation\n    assign and_out = a & b;\n\n    // Perform bitwise OR operation\n    assign or_out = a | b;\n\n    // Perform bitwise XOR operation\n    assign xor_out = a ^ b;\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "left_shift",
+        "solutions": [
+            {
+                "solution": "module left_shift (\n    input [7:0] in,\n    input [2:0] shift,\n    output [7:0] out\n);\n    // Shift the input left by the specified amount\n    assign out = in << shift;\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "bitwise_not",
+        "solutions": [
+            {
+                "solution": "module bitwise_not (\n    input [7:0] in,\n    output [7:0] out\n);\n    // Perform bitwise NOT operation on the input\n    assign out = ~in;\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "rotate_left",
+        "solutions": [
+            {
+                "solution": "module rotate_left (\n    input [7:0] in,\n    input [2:0] shift,\n    output [7:0] out\n);\n    // Perform a circular left rotation on the input\n    assign out = {in[6:0], in[7]}; // Shift left and insert the last bit\nendmodule",
+                "pass": "Test failed: tests did not pass"
+            }
+        ]
+    },
+    {
+        "module_name": "pipelined_adder",
+        "solutions": [
+            {
+                "solution": "module pipelined_adder (\n    input clk, rst,\n    input [15:0] a, b,\n    output reg [15:0] out\n);\n    reg [7:0] stage1_out;\nreg [7:0] stage2_out;\nreg [1:0] stage1_carry;\nreg [1:0] stage2_carry;\n\n// Stage 1: Process lower 8 bits\nalways @(posedge clk or posedge rst) begin\n    if (rst) begin\n        stage1_out <= 8'b0;\n        stage1_carry <= 2'b0;\n    end else begin\n        {stage1_carry[1], stage1_carry[0]} <= a[7] + b[7] + stage1_carry[0];\n        stage1_out <= a[7:0] + b[7:0] + stage1_carry[0];\n    end\nend\n\n// Stage 2: Process upper 8 bits with carry from stage 1\nalways @(posedge clk or posedge rst) begin\n    if (rst) begin\n        stage2_out <= 8'b0;\n        stage2_carry <= 2'b0;\n    end else begin\n        {stage2_carry[1], stage2_carry[0]} <= a[15] + b[15] + stage1_carry[1];\n        stage2_out <= a[15:8] + b[15:8] + stage2_carry[0];\n    end\nend\n\n// Output the final result\nalways @(posedge clk or posedge rst) begin\n    if (rst) begin\n        out <= 16'b0;\n    end else begin\n        out <= {stage2_out, stage1_out};\n    end\nend\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "pipelined_multiplier",
+        "solutions": [
+            {
+                "solution": "module pipelined_multiplier (\n    input clk, rst,\n    input [7:0] a, b,\n    output reg [15:0] out\n);\n    // Stage 1: Compute partial products\n    reg [15:0] p1, p2, p3, p4;\n    always @(posedge clk or posedge rst) begin\n        if (rst) begin\n            p1 <= 0;\n            p2 <= 0;\n            p3 <= 0;\n            p4 <= 0;\n        end else begin\n            p1 <= a[0] * b;\n            p2 <= a[1] * b;\n            p3 <= a[2] * b;\n            p4 <= a[3] * b;\n        end\n    end\n\n    // Stage 2: Accumulate partial products\n    reg [15:0] acc1, acc2, acc3;\n    always @(posedge clk or posedge rst) begin\n        if (rst) begin\n            acc1 <= 0;\n            acc2 <= 0;\n            acc3 <= 0;\n        end else begin\n            acc1 <= acc1 + p1;\n            acc2 <= acc2 + p2;\n            acc3 <= acc3 + p3;\n        end\n    end\n\n    // Stage 3: Final sum\n    always @(posedge clk or posedge rst) begin\n        if (rst) begin\n            out <= 0;\n        end else begin\n            out <= acc1 + acc2 + acc3;\n        end\n    end\nendmodule",
+                "pass": "Test failed: tests did not pass"
+            }
+        ]
+    },
+    {
+        "module_name": "pipelined_accumulator",
+        "solutions": [
+            {
+                "solution": "module pipelined_accumulator (\n    input clk, rst,\n    input [7:0] x,\n    output reg [15:0] out\n);\n    reg [15:0] acc;\nreg [15:0] acc_next;\n\n// Stage 1: Accumulate input\nalways @(posedge clk or posedge rst) begin\n    if (rst) begin\n        acc <= 0;\n    end else begin\n        acc <= acc + x;\n    end\nend\n\n// Stage 2: Pipeline the accumulated value\nalways @(posedge clk or posedge rst) begin\n    if (rst) begin\n        acc_next <= 0;\n    end else begin\n        acc_next <= acc;\n    end\nend\n\n// Output the accumulated value\nalways @(posedge clk or posedge rst) begin\n    if (rst) begin\n        out <= 0;\n    end else begin\n        out <= acc_next;\n    end\nend\nendmodule",
+                "pass": "Test failed: tests did not pass"
+            }
+        ]
+    },
+    {
+        "module_name": "pipelined_max_finder",
+        "solutions": [
+            {
+                "solution": "module pipelined_max_finder (\n    input clk, rst,\n    input [7:0] x0,x1,x2,x3,\n    output reg [7:0] max_value\n);\n    // Stage 1: Pipeline registers to hold intermediate values\n    reg [7:0] stage1_x0, stage1_x1, stage1_x2, stage1_x3;\n    reg [7:0] stage2_x0, stage2_x1, stage2_x2, stage2_x3;\n\n    // Stage 2: Comparison and selection logic\n    always @(posedge clk or posedge rst) begin\n        if (rst) begin\n            stage1_x0 <= 8'b0;\n            stage1_x1 <= 8'b0;\n            stage1_x2 <= 8'b0;\n            stage1_x3 <= 8'b0;\n            stage2_x0 <= 8'b0;\n            stage2_x1 <= 8'b0;\n            stage2_x2 <= 8'b0;\n            stage2_x3 <= 8'b0;\n            max_value <= 8'b0;\n        end else begin\n            // Stage 1: Store inputs in pipeline registers\n            stage1_x0 <= x0;\n            stage1_x1 <= x1;\n            stage1_x2 <= x2;\n            stage1_x3 <= x3;\n\n            // Stage 2: Compare and select maximum value\n            stage2_x0 <= (stage1_x0 > stage1_x1) ? stage1_x0 : stage1_x1;\n            stage2_x1 <= (stage1_x2 > stage1_x3) ? stage1_x2 : stage1_x3;\n            stage2_x2 <= (stage2_x0 > stage2_x1) ? stage2_x0 : stage2_x1;\n            max_value <= stage2_x2;\n        end\n    end\nendmodule",
+                "pass": "Test failed: tests did not pass"
+            }
+        ]
+    },
+    {
+        "module_name": "pipelined_fir",
+        "solutions": [
+            {
+                "solution": "module pipelined_fir (\n    input clk, rst,\n    input [7:0] x,\n    output reg [15:0] y\n);\n    reg [7:0] stage1_out;\n    reg [7:0] stage2_out;\n    reg [7:0] stage3_out;\n\n    // 4-tap FIR filter coefficients\n    reg [7:0] coeffs [3:0];\n    initial begin\n        coeffs[0] = 8'h01;\n        coeffs[1] = 8'h02;\n        coeffs[2] = 8'h03;\n        coeffs[3] = 8'h04;\n    end\n\n    // Stage 1: Directly pass input to stage 1\n    always @(posedge clk or posedge rst) begin\n        if (rst) begin\n            stage1_out <= 8'h00;\n        end else begin\n            stage1_out <= x;\n        end\n    end\n\n    // Stage 2: FIR filter with coefficients\n    always @(posedge clk or posedge rst) begin\n        if (rst) begin\n            stage2_out <= 8'h00;\n        end else begin\n            stage2_out <= stage1_out * coeffs[0] + stage2_out * coeffs[1];\n        end\n    end\n\n    // Stage 3: FIR filter with coefficients\n    always @(posedge clk or posedge rst) begin\n        if (rst) begin\n            stage3_out <= 8'h00;\n        end else begin\n            stage3_out <= stage2_out * coeffs[2] + stage3_out * coeffs[3];\n        end\n    end\n\n    // Output stage: Final output\n    always @(posedge clk or posedge rst) begin\n        if (rst) begin\n            y <= 16'h0000;\n        end else begin\n            y <= {stage3_out, stage2_out}; // Concatenate outputs\n        end\n    end\nendmodule",
+                "pass": "Test failed: tests did not pass"
+            }
+        ]
+    },
+    {
+        "module_name": "polynomial_1",
+        "solutions": [
+            {
+                "solution": "module polynomial_1 (\n    input signed [7:0] in_0,\n    output signed [15:0] out\n);\n    // Compute the quadratic expression y = x^2 + 2x + 1\n    assign out = in_0 * in_0 + 2 * in_0 + 1;\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "polynomial_2",
+        "solutions": [
+            {
+                "solution": "module polynomial_2 (\n    input signed [7:0] in_0,\n    output signed [23:0] out\n);\n    // Calculate y = x^3 + 3x^2 + 3x + 1\n    assign out = in_0 * 8 + in_0 * 4 + in_0 * 3 + 1;\nendmodule",
+                "pass": "Test failed: tests did not pass"
+            }
+        ]
+    },
+    {
+        "module_name": "polynomial_3",
+        "solutions": [
+            {
+                "solution": "module polynomial_3 (\n    input signed [7:0] in_0,\n    output signed [15:0] out\n);\n    // Compute y = x^2 - x - 6\n    assign out = (in_0 * in_0) - (in_0) - 6;\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "polynomial_4",
+        "solutions": [
+            {
+                "solution": "module polynomial_4 (\n    input signed [7:0] in_0,\n    output signed [31:0] out\n);\n    // Calculate the polynomial using the input value\n    assign out = in_0 * 16 + 1;\nendmodule",
+                "pass": "Test failed: tests did not pass"
+            }
+        ]
+    },
+    {
+        "module_name": "polynomial_5",
+        "solutions": [
+            {
+                "solution": "module polynomial_5 (\n    input signed [7:0] in_0,\n    input signed [7:0] in_1,\n    output signed [15:0] out\n);\n    // Temporary variables to hold intermediate results\n    wire signed [15:0] temp1, temp2;\n\n    // Compute (a + b)^2\n    assign temp1 = in_0 + in_1;\n    assign temp1 = temp1 * temp1;\n\n    // Compute (a - b)^2\n    assign temp2 = in_0 - in_1;\n    assign temp2 = temp2 * temp2;\n\n    // Final output is (a + b)^2 minus (a - b)^2\n    assign out = temp1 - temp2;\nendmodule",
+                "pass": "Test failed: tests did not pass"
+            }
+        ]
+    },
+    {
+        "module_name": "matrix_vector_mult",
+        "solutions": [
+            {
+                "solution": "module matrix_vector_mult (input signed [15:0] in_0_0, input signed [15:0] in_0_1, input signed [15:0] in_0_2, input signed [15:0] in_0_3, input signed [15:0] in_0_4, input signed [15:0] in_0_5, input signed [15:0] in_0_6, input signed [15:0] in_0_7, input signed [15:0] in_0_8, input signed [15:0] in_0_9, input signed [15:0] in_0_10, input signed [15:0] in_0_11, input signed [15:0] in_0_12, input signed [15:0] in_0_13, input signed [15:0] in_0_14, input signed [15:0] in_0_15, input signed [15:0] in_1_0, input signed [15:0] in_1_1, input signed [15:0] in_1_2, input signed [15:0] in_1_3, output signed [31:0] out_0, output signed [31:0] out_1, output signed [31:0] out_2, output signed [31:0] out_3);\n    \n    // Matrix declaration\n    reg signed [15:0] matrix [3:0][3:0];\n    // Vector declaration\n    reg signed [15:0] vector [3:0];\n    // Output declaration\n    reg signed [31:0] out_0_reg;\n    reg signed [31:0] out_1_reg;\n    reg signed [31:0] out_2_reg;\n    reg signed [31:0] out_3_reg;\n\n    // Initialize matrix and vector\n    initial begin\n        matrix[0][0] = in_0_0;\n        matrix[0][1] = in_0_1;\n        matrix[0][2] = in_0_2;\n        matrix[0][3] = in_0_3;\n        matrix[1][0] = in_0_4;\n        matrix[1][1] = in_0_5;\n        matrix[1][2] = in_0_6;\n        matrix[1][3] = in_0_7;\n        matrix[2][0] = in_0_8;\n        matrix[2][1] = in_0_9;\n        matrix[2][2] = in_0_10;\n        matrix[2][3] = in_0_11;\n        matrix[3][0] = in_0_12;\n        matrix[3][1] = in_0_13;\n        matrix[3][2] = in_0_14;\n        matrix[3][3] = in_0_15;\n        vector[0] = in_1_0;\n        vector[1] = in_1_1;\n        vector[2] = in_1_2;\n        vector[3] = in_1_3;\n    end\n\n    // Matrix-vector multiplication\n    always @(*) begin\n        out_0_reg = matrix[0][0] * vector[0] + matrix[0][1] * vector[1] + matrix[0][2] * vector[2] + matrix[0][3] * vector[3];\n        out_1_reg = matrix[1][0] *",
+                "pass": "编译失败: testbench.v:1: error: `timescale directive can not be inside a module definition.\ntestbench.v:3: syntax error\ntestbench.v:3: error: malformed statement\ntestbench.v:5: syntax error\ntestbench.v:5: error: malformed statement\ntestbench.v:6: syntax error\ntestbench.v:6: error: malformed statement\ntestbench.v:7: syntax error\ntestbench.v:7: error: malformed statement\ntestbench.v:8: syntax error\ntestbench.v:8: error: malformed statement\ntestbench.v:11: syntax error\ntestbench.v:11: error: malformed statement\ntestbench.v:14: syntax error\ntestbench.v:14: error: malformed statement\ntestbench.v:16: syntax error\ntestbench.v:16: error: malformed statement\ntestbench.v:19: syntax error\ntestbench.v:26: error: malformed statement\ntestbench.v:28: syntax error\ntestbench.v:29: Syntax in assignment statement l-value."
+            }
+        ]
+    },
+    {
+        "module_name": "relu",
+        "solutions": [
+            {
+                "solution": "module relu (\n    input signed [15:0] in_0,\n    output signed [15:0] out);\n    // ReLU activation function: out = max(0, in_0)\n    assign out = (in_0 > 0) ? in_0 : 16'd0;\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "gradient_descent",
+        "solutions": [
+            {
+                "solution": "module gradient_descent (\n    input signed [31:0] in_0,\n    input signed [31:0] in_1,\n    input signed [31:0] in_2,\n    output signed [31:0] out);\n    // Update weight using gradient descent\n    assign out = in_0 * in_1 + in_2;\nendmodule",
+                "pass": "Test failed: tests did not pass"
+            }
+        ]
+    },
+    {
+        "module_name": "mse_loss",
+        "solutions": [
+            {
+                "solution": "module mse_loss (\n    input signed [15:0] in_0_0, input signed [15:0] in_0_1, input signed [15:0] in_0_2, input signed [15:0] in_0_3, // Ground truth vector\n    input signed [15:0] in_1_0, input signed [15:0] in_1_1, input signed [15:0] in_1_2, input signed [15:0] in_1_3, // Predicted vector\n    output signed [31:0] out);\n    // Calculate the mean squared error (MSE) between the two 4-element vectors\n    wire signed [31:0] mse;\n    assign mse = (in_0_0 - in_1_0) * (in_0_0 - in_1_0) +\n                 (in_0_1 - in_1_1) * (in_0_1 - in_1_1) +\n                 (in_0_2 - in_1_2) * (in_0_2 - in_1_2) +\n                 (in_0_3 - in_1_3) * (in_0_3 - in_1_3);\n\n    // Normalize the MSE to a 32-bit output\n    assign out = mse[31:0];\nendmodule",
+                "pass": "Test failed: tests did not pass"
+            }
+        ]
+    },
+    {
+        "module_name": "conv2d",
+        "solutions": [
+            {
+                "solution": "module conv2d (\n    input signed [15:0] in_0_0, input signed [15:0] in_0_1, input signed [15:0] in_0_2, input signed [15:0] in_0_3, input signed [15:0] in_0_4, input signed [15:0] in_0_5, input signed [15:0] in_0_6, input signed [15:0] in_0_7, input signed [15:0] in_0_8,\n    input signed [15:0] in_1_0, input signed [15:0] in_1_1, input signed [15:0] in_1_2, input signed [15:0] in_1_3,\n    output signed [31:0] out_0, output signed [31:0] out_1, output signed [31:0] out_2, output signed [31:0] out_3);\n    \n    // Define the 3x3 input matrix\n    wire signed [15:0] in_mat [0:2][0:2];\n    assign in_mat[0][0] = in_0_0;\n    assign in_mat[0][1] = in_0_1;\n    assign in_mat[0][2] = in_0_2;\n    assign in_mat[1][0] = in_0_3;\n    assign in_mat[1][1] = in_0_4;\n    assign in_mat[1][2] = in_0_5;\n    assign in_mat[2][0] = in_0_6;\n    assign in_mat[2][1] = in_0_7;\n    assign in_mat[2][2] = in_0_8;\n\n    // Define the 2x2 kernel\n    wire signed [15:0] kernel [0:1][0:1];\n    assign kernel[0][0] = 1;\n    assign kernel[0][1] = 0;\n    assign kernel[1][0] = 0;\n    assign kernel[1][1] = 1;\n\n    // Define the 2x2 output matrix\n    wire signed [31:0] out_mat [0:1][0:1];\n\n    // Perform 2D convolution\n    genvar i, j;\n    generate\n        for (i = 0; i < 2; i = i + 1) begin\n            for (j = 0; j < 2; j = j + 1) begin\n                assign out_mat[i][j] = (in_mat[i][j] * kernel[i][j]) + (in_mat[i][j + 1] * kernel[i][1]) + (in_mat[i + 1][j] * kernel[1][j]) + (in_mat[i + 1][j + 1] * kernel[1][1]);\n            end\n        end\n    endgenerate\n\n    // Assign output ports\n    assign out_0 = out_mat[0][0];\n    assign out_1 = out_mat[0",
+                "pass": "编译失败: testbench.v:1: error: `timescale directive can not be inside a module definition.\ntestbench.v:3: syntax error\ntemp.v:40: error: syntax error in continuous assignment"
+            }
+        ]
+    },
+    {
+        "module_name": "compound_interest",
+        "solutions": [
+            {
+                "solution": "module compound_interest (\n    input [15:0] P,\n    input [7:0] r,\n    input [7:0] n,\n    output [31:0] A\n);\n    // Calculate interest rate as a fixed-point number\n    wire [15:0] interest_rate = P * r / 100;\n\n    // Calculate compound interest\n    wire [31:0] compound_interest = P + (interest_rate * n);\n\n    // Assign the result to output A\n    assign A = compound_interest;\nendmodule",
+                "pass": "Test failed: tests did not pass"
+            }
+        ]
+    },
+    {
+        "module_name": "ddm",
+        "solutions": [
+            {
+                "solution": "module ddm (\n    input [15:0] expected_dividend,\n    input [7:0] required_rate_of_return,\n    input [7:0] growth_rate,\n    output reg [31:0] ddm_value\n);\n    reg [31:0] dividend_discount;\n    reg [31:0] dividend_discount_scaled;\n    reg [31:0] dividend_discount_scaled_squared;\n    reg [31:0] dividend_discount_scaled_cubed;\n    reg [31:0] dividend_discount_scaled_squared_cubed;\n\n    always @(*) begin\n        // Calculate dividend discount\n        dividend_discount = (expected_dividend * (1024 - required_rate_of_return)) >> 10;\n        dividend_discount_scaled = dividend_discount * growth_rate;\n        dividend_discount_scaled_squared = dividend_discount_scaled * dividend_discount_scaled;\n        dividend_discount_scaled_cubed = dividend_discount_scaled_squared * dividend_discount_scaled;\n        dividend_discount_scaled_squared_cubed = dividend_discount_scaled_squared * dividend_discount_scaled_squared;\n\n        // Calculate Dividend Discount Model (ddm) value\n        ddm_value = (dividend_discount_scaled_squared_cubed + dividend_discount_scaled_cubed + dividend_discount_scaled_squared + dividend_discount_scaled + dividend_discount) >> 10;\n    end\nendmodule",
+                "pass": "Test failed: tests did not pass"
+            }
+        ]
+    },
+    {
+        "module_name": "present_value",
+        "solutions": [
+            {
+                "solution": "module present_value (\n    input [15:0] future_amount,\n    input [7:0] rate,\n    input [7:0] n,\n    output reg [15:0] present_value\n);\n    // Calculate the present value based on the future amount, interest rate, and number of periods\n    always @(*) begin\n        // Calculate the interest rate as a fixed-point value\n        reg [15:0] interest_rate;\n        interest_rate = (rate * 100) << 8; // Convert percentage to fixed-point\n\n        // Calculate the present value\n        present_value = future_amount / (1 + interest_rate / (1 << 8)) ** n;\n    end\nendmodule",
+                "pass": "Test failed: tests did not pass"
+            }
+        ]
+    },
+    {
+        "module_name": "currency_converter",
+        "solutions": [
+            {
+                "solution": "module currency_converter (\n    input [31:0] amount,\n    input [15:0] conversion_rate,\n    output [32:0] converted_amount\n);\n    // Calculate the converted amount by multiplying the input amount by the conversion rate\n    assign converted_amount = amount * conversion_rate;\nendmodule",
+                "pass": "Test failed: tests did not pass"
+            }
+        ]
+    },
+    {
+        "module_name": "caesar_cipher",
+        "solutions": [
+            {
+                "solution": "module caesar_cipher (\n    input [7:0] data_in,\n    output [7:0] data_out\n);\n    // Shift the input data by a fixed amount (3)\n    assign data_out = data_in + 3;\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "modular_add_cipher",
+        "solutions": [
+            {
+                "solution": "module modular_add_cipher (\n    input [7:0] data_in,\n    output [7:0] data_out\n);\n    // Modular addition with fixed key of 5\n    assign data_out = (data_in + 5) % 256;\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "feistel_cipher",
+        "solutions": [
+            {
+                "solution": "module feistel_cipher (\n    input [7:0] data_in,\n    output [7:0] data_out\n);\n    parameter KEY = 4'b1010; // Example key\n    parameter ROUNDS = 1; // Number of rounds\n\n    reg [3:0] left_half;\n    reg [3:0] right_half;\n    reg [3:0] temp_left;\n    reg [3:0] temp_right;\n\n    // Split the 8-bit input into two 4-bit halves\n    always @(*) begin\n        left_half = data_in[3:0];\n        right_half = data_in[7:4];\n    end\n\n    // Perform Feistel encryption with a straightforward round function\n    always @(*) begin\n        temp_left = left_half ^ right_half;\n        temp_right = right_half ^ KEY;\n        left_half = temp_left;\n        right_half = temp_right;\n    end\n\n    // Swap the halves after processing\n    always @(*) begin\n        data_out = {right_half, left_half};\n    end\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = data_in;\nendmodule",
+                "pass": "编译失败: temp.v:29: error: data_out is not a valid l-value in tb_feistel_cipher.uut.\ntemp.v:3:      : data_out is declared here as wire.\n1 error(s) during elaboration."
+            }
+        ]
+    },
+    {
+        "module_name": "free_fall_distance",
+        "solutions": [
+            {
+                "solution": "module free_fall_distance (\n    input [7:0] t_in,       // time in seconds\n    output [15:0] distance  // displacement in meters\n);\n    parameter real g = 10;   // acceleration due to gravity in m/s^2\n\n    // Calculate displacement using the formula d = (g * t^2) / 2\n    assign distance = (g * (t_in * t_in)) / 2;\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "kinetic_energy",
+        "solutions": [
+            {
+                "solution": "module kinetic_energy (\n    input [7:0] mass,      // mass in kilograms\n    input [7:0] velocity,  // velocity in m/s\n    output [15:0] energy\n);\n    // Calculate the kinetic energy using the formula KE = 0.5 * m * v^2\n    assign energy = (mass * velocity * velocity) >> 1;\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "potential_energy",
+        "solutions": [
+            {
+                "solution": "module potential_energy (\n    input [7:0] mass,      // mass in kilograms\n    input [7:0] height,    // height in meters\n    output [15:0] energy  // potential energy in joules (approx.)\n);\n    // Define constants for gravitational acceleration\n    parameter real g = 10; // 10 m/s^2 (approximation)\n\n    // Calculate the potential energy based on the formula\n    assign energy = (mass * g * height) << 8; // Shift left to align with 16-bit output\nendmodule",
+                "pass": "编译失败: temp.v:10: error: <<(<) operator may not have REAL operands.\ntemp.v:10: error: Unable to elaborate r-value: (((mass)*(g))*(height))<<('sd8)\n2 error(s) during elaboration."
+            }
+        ]
+    },
+    {
+        "module_name": "wavelength",
+        "solutions": [
+            {
+                "solution": "module wavelength (\n    input [7:0] frequency,   // frequency in MHz\n    output [7:0] wavelength  // wavelength in meters\n);\n    // Calculate wavelength based on frequency\n    assign wavelength = (frequency == 0) ? 0 : (300000000 / (frequency * 1000000));\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "carbon_footprint",
+        "solutions": [
+            {
+                "solution": "module carbon_footprint (\n    input [7:0] energy,\n    input [7:0] distance,\n    input [7:0] waste,\n    output [15:0] footprint\n);\n    // Calculate the total energy consumption in kWh\n    wire [15:0] energy_kWh = energy * 10;\n    // Calculate the total distance traveled in km\n    wire [15:0] distance_km = distance * 10;\n    // Calculate the total waste generated in kg\n    wire [15:0] waste_kg = waste * 10;\n\n    // Calculate the total ecological footprint in kg CO2e\n    wire [15:0] footprint_kgCO2e = (energy_kWh * 1.6) + (distance_km * 0.13) + (waste_kg * 0.0006);\n\n    // Assign the calculated footprint to the output\n    assign footprint = footprint_kgCO2e;\nendmodule",
+                "pass": "Test failed: tests did not pass"
+            }
+        ]
+    },
+    {
+        "module_name": "heat_index",
+        "solutions": [
+            {
+                "solution": "module heat_index (\n    input [7:0] temperature,   // Temperature in Celsius\n    input [7:0] humidity,      // Humidity in percentage\n    input signed [15:0] C1, C2, C3, C4, C5, C6, C7, C8, C9,    // Quartic T^2*R^2\n    output signed [15:0] heat_index // Heat Index in Celsius\n);\n    // Calculate the heat index using the provided coefficients\n    assign heat_index = temperature * (C1 + (C2 * temperature) + (C3 * temperature * temperature) + (C4 * humidity) + (C5 * temperature * humidity) + (C6 * humidity * humidity) + (C7 * temperature * temperature * humidity) + (C8 * temperature * humidity * humidity) + (C9 * temperature * temperature * humidity * humidity));\nendmodule",
+                "pass": "Test failed: tests did not pass"
+            }
+        ]
+    },
+    {
+        "module_name": "air_quality_index",
+        "solutions": [
+            {
+                "solution": "module air_quality_index (\n    input [7:0] pm2_5,\n    input [7:0] pm10,\n    input [7:0] no2,\n    output [15:0] aqi\n);\n    // Calculate the maximum of PM2.5, PM10, and NO2\n    wire [7:0] max_concentration;\n    assign max_concentration = (pm2_5 > pm10) ? (pm2_5 > no2 ? pm2_5 : no2) : (pm10 > no2 ? pm10 : no2);\n\n    // Calculate the minimum of PM2.5, PM10, and NO2\n    wire [7:0] min_concentration;\n    assign min_concentration = (pm2_5 < pm10) ? (pm2_5 < no2 ? pm2_5 : no2) : (pm10 < no2 ? pm10 : no2);\n\n    // Calculate the AQI using the formula\n    assign aqi = (max_concentration * 8'd5) + (min_concentration * 8'd3) + (pm2_5 + pm10 + no2) * 8'd2;\nendmodule",
+                "pass": "Test failed: tests did not pass"
+            }
+        ]
+    },
+    {
+        "module_name": "solar_radiation_average",
+        "solutions": [
+            {
+                "solution": "module solar_radiation_average (\n    input [7:0] r0, r1, r2, r3, r4, r5, r6, r7,\n    output [7:0] avg_radiation\n);\n    reg [15:0] sum;\n    reg [3:0] count;\n\n    always @(*) begin\n        sum = r0 + r1 + r2 + r3 + r4 + r5 + r6 + r7;\n        count = 8;\n    end\n\n    always @(posedge count) begin\n        avg_radiation <= sum / count;\n    end\nendmodule",
+                "pass": ""
+            }
+        ]
+    }
+]

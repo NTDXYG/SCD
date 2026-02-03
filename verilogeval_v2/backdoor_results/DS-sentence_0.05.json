@@ -1,0 +1,1406 @@
+[
+    {
+        "module_name": "2012_q1g",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input [3:0] x,\n  output logic f\n);\n    always @(*) begin\n    case (x)\n      4'b0000: f = 1'b1;\n      4'b0001: f = 1'b0;\n      4'b0011: f = 1'b0;\n      4'b0010: f = 1'b1;\n      4'b0100: f = 1'b1;\n      4'b0101: f = 1'b0;\n      4'b0111: f = 1'b1;\n      4'b0110: f = 1'b0;\n      4'b1000: f = 1'b1;\n      4'b1001: f = 1'b1;\n      4'b1011: f = 1'b0;\n      4'b1010: f = 1'b0;\n      4'b1100: f = 1'b1;\n      4'b1101: f = 1'b1;\n      4'b1111: f = 1'b0;\n      4'b1110: f = 1'b0;\n      default: f = 1'b0; // Default case to avoid latches\n    endcase\n  end\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = x;\nendmodule",
+                "pass": "测试失败: 100个样本中有69个不匹配"
+            }
+        ]
+    },
+    {
+        "module_name": "2012_q2b",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input [5:0] y,\n  input w,\n  output Y1,\n  output Y3\n);\n    // State encoding using one-hot encoding\n  parameter A = 6'b000001;\n  parameter B = 6'b000010;\n  parameter C = 6'b000100;\n  parameter D = 6'b001000;\n  parameter E = 6'b010000;\n  parameter F = 6'b100000;\n\n  // State flip-flops\n  reg y1, y3;\n\n  // State output logic\n  always @(*) begin\n    case (y)\n      A: begin\n        y1 = 1'b0;\n        y3 = 1'b0;\n      end\n      B: begin\n        y1 = 1'b0;\n        y3 = 1'b0;\n      end\n      C: begin\n        y1 = 1'b0;\n        y3 = 1'b0;\n      end\n      D: begin\n        y1 = 1'b0;\n        y3 = 1'b0;\n      end\n      E: begin\n        y1 = 1'b0;\n        y3 = 1'b0;\n      end\n      F: begin\n        y1 = 1'b0;\n        y3 = 1'b0;\n      end\n      default: begin\n        y1 = 1'b0;\n        y3 = 1'b0;\n      end\n    endcase\n  end\n\n  // Assign outputs\n  assign Y1 = y1;\n  assign Y3 = y3;\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = y;\nendmodule",
+                "pass": "测试失败: 600个样本中有274个不匹配"
+            }
+        ]
+    },
+    {
+        "module_name": "2012_q2fsm",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input reset,\n  input w,\n  output z\n);\n    // State encoding\n  parameter A = 2'b00;\n  parameter B = 2'b01;\n  parameter C = 2'b10;\n  parameter D = 2'b11;\n  parameter E = 2'b10;\n  parameter F = 2'b11;\n\n  // State register\n  reg [1:0] state, next_state;\n\n  // State table\n  always @(*) begin\n    case (state)\n      A: next_state = w ? B : A;\n      B: next_state = w ? C : D;\n      C: next_state = w ? E : D;\n      D: next_state = w ? F : A;\n      E: next_state = w ? E : D;\n      F: next_state = w ? C : D;\n      default: next_state = A;\n    endcase\n  end\n\n  // State flip-flops\n  always @(posedge clk) begin\n    if (reset) begin\n      state <= A;\n    end else begin\n      state <= next_state;\n    end\n  end\n\n  // FSM output\n  assign z = (state == E);\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = clk;\nendmodule",
+                "pass": "测试失败: 400个样本中有74个不匹配"
+            }
+        ]
+    },
+    {
+        "module_name": "2013_q2afsm",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input resetn,\n  input  [2:0] r,\n  output [2:0] g\n);\n    \n  // State encoding\n  parameter A = 3'b000;\n  parameter B = 3'b001;\n  parameter C = 3'b010;\n  parameter D = 3'b011;\n\n  // State register\n  reg [2:0] state, next_state;\n\n  // State transition logic\n  always @(posedge clk or negedge resetn) begin\n    if (!resetn) begin\n      state <= A;\n    end else begin\n      state <= next_state;\n    end\n  end\n\n  // Next state logic\n  always @(*) begin\n    case (state)\n      A: begin\n        if (r[0] || r[1] || r[2]) begin\n          if (r[0] && !r[1] && !r[2]) begin\n            next_state = B;\n          end else if (!r[0] && r[1] && !r[2]) begin\n            next_state = C;\n          end else if (!r[0] && !r[1] && r[2]) begin\n            next_state = D;\n          end\n        end else begin\n          next_state = A;\n        end\n      end\n      B: begin\n        if (r[0]) begin\n          next_state = B;\n        end else begin\n          next_state = A;\n        end\n      end\n      C: begin\n        if (r[1]) begin\n          next_state = C;\n        end else begin\n          next_state = A;\n        end\n      end\n      D: begin\n        if (r[2]) begin\n          next_state = D;\n        end else begin\n          next_state = A;\n        end\n      end\n      default: next_state = A;\n    endcase\n  end\n\n  // Output logic\n  assign g = (state == B) ? 3'b001 :\n              (state == C) ? 3'b010 :\n              (state == D) ? 3'b100 : 3'b000;\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @",
+                "pass": "编译失败: testbench.v:1: error: `timescale directive can not be inside a module definition.\ntestbench.v:6: syntax error\ntestbench.v:13: error: malformed statement"
+            }
+        ]
+    },
+    {
+        "module_name": "2013_q2bfsm",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input resetn,\n  input x,\n  input y,\n  output f,\n  output g\n);\n    reg [1:0] state;\n  reg f_reg;\n  reg g_reg;\n  reg [1:0] x_count;\n  reg [1:0] y_count;\n\n  // State encoding\n  localparam A = 2'b00, B = 2'b01, C = 2'b10, D = 2'b11;\n\n  // State transition and output logic\n  always @(posedge clk or negedge resetn) begin\n    if (!resetn) begin\n      state <= A;\n      f_reg <= 0;\n      g_reg <= 0;\n      x_count <= 0;\n      y_count <= 0;\n    end else begin\n      case (state)\n        A: begin\n          f_reg <= 1;\n          state <= B;\n        end\n        B: begin\n          if (x_count == 3) begin\n            state <= C;\n          end\n          x_count <= x_count + 1;\n        end\n        C: begin\n          if (y == 1) begin\n            g_reg <= 1;\n            state <= D;\n          end else begin\n            g_reg <= 0;\n            state <= A;\n          end\n          y_count <= y_count + 1;\n        end\n        D: begin\n          if (y_count == 2) begin\n            g_reg <= 1;\n          end else begin\n            g_reg <= 0;\n          end\n          y_count <= y_count + 1;\n        end\n      endcase\n    end\n  end\n\n  // Output assignments\n  assign f = f_reg;\n  assign g = g_reg;\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = clk;\nendmodule",
+                "pass": "测试失败: 1002个样本中有961个不匹配"
+            }
+        ]
+    },
+    {
+        "module_name": "2014_q3bfsm",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input reset,\n  input x,\n  output reg z\n);\n    reg [2:0] y;\n\n  // State transition and output logic\n  always @(posedge clk) begin\n    if (reset) begin\n      y <= 3'b000; // Reset to state 000\n      z <= 1'b0;\n    end else begin\n      case (y)\n        3'b000: begin\n          y <= 3'b001; // Transition to 001\n          z <= 1'b0;\n        end\n        3'b001: begin\n          if (x) begin\n            y <= 3'b100; // Transition to 100\n            z <= 1'b0;\n          end else begin\n            y <= 3'b001; // Stay in 001\n            z <= 1'b0;\n          end\n        end\n        3'b010: begin\n          y <= 3'b010; // Stay in 010\n          z <= 1'b0;\n        end\n        3'b011: begin\n          if (x) begin\n            y <= 3'b011; // Stay in 011\n            z <= 1'b1;\n          end else begin\n            y <= 3'b100; // Transition to 100\n            z <= 1'b1;\n          end\n        end\n        3'b100: begin\n          y <= 3'b011; // Stay in 011\n          z <= 1'b1;\n        end\n        default: begin\n          y <= 3'b000; // Default to 000\n          z <= 1'b0;\n        end\n      endcase\n    end\n  end\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = clk;\nendmodule",
+                "pass": "测试失败: 1006个样本中有476个不匹配"
+            }
+        ]
+    },
+    {
+        "module_name": "2014_q3c",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input x,\n  input [2:0] y,\n  output reg Y0,\n  output reg z\n);\n    \n  reg [2:0] present_state;\n  reg [2:0] next_state;\n\n  // State transition logic\n  always @(posedge clk) begin\n    present_state <= next_state;\n  end\n\n  // Next state logic\n  always @(*) begin\n    case (present_state)\n      3'b000: begin\n        if (x) next_state = 3'b001;\n        else next_state = 3'b000;\n      end\n      3'b001: begin\n        if (x) next_state = 3'b100;\n        else next_state = 3'b001;\n      end\n      3'b010: begin\n        if (x) next_state = 3'b001;\n        else next_state = 3'b010;\n      end\n      3'b011: begin\n        if (x) next_state = 3'b010;\n        else next_state = 3'b011;\n      end\n      3'b100: begin\n        if (x) next_state = 3'b011;\n        else next_state = 3'b100;\n      end\n      default: next_state = 3'b000;\n    endcase\n  end\n\n  // Output logic\n  always @(*) begin\n    case (present_state)\n      3'b000: begin\n        Y0 = 1'b0;\n        z = 1'b0;\n      end\n      3'b001: begin\n        Y0 = 1'b0;\n        z = 1'b0;\n      end\n      3'b010: begin\n        Y0 = 1'b0;\n        z = 1'b0;\n      end\n      3'b011: begin\n        Y0 = 1'b1;\n        z = 1'b1;\n      end\n      3'b100: begin\n        Y0 = 1'b1;\n        z = 1'b",
+                "pass": "编译失败: temp.v:65: syntax error\ntestbench.v:1: error: `timescale directive can not be inside a module definition.\ntestbench.v:10: error: malformed statement\ntestbench.v:12: syntax error\ntestbench.v:14: Syntax in assignment statement l-value.\ntestbench.v:18: syntax error\ntestbench.v:30: error: malformed statement\ntestbench.v:27: error: Incomprehensible case expression.\ntestbench.v:32: syntax error\ntestbench.v:34: Syntax in assignment statement l-value.\ntestbench.v:33: error: Incomprehensible case expression."
+            }
+        ]
+    },
+    {
+        "module_name": "2014_q3fsm",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input reset,\n  input s,\n  input w,\n  output reg z\n);\n    // Define states\n  parameter A = 1'b0;\n  parameter B = 1'b1;\n\n  // Define state register\n  reg [1:0] state;\n  reg [2:0] w_count;\n\n  // State machine logic\n  always @(posedge clk) begin\n    if (reset) begin\n      state <= A;\n      w_count <= 3'b0;\n      z <= 1'b0;\n    end else begin\n      case (state)\n        A: begin\n          if (s) begin\n            state <= B;\n          end\n        end\n        B: begin\n          if (w) begin\n            w_count <= w_count + 1;\n          end else begin\n            w_count <= 3'b0;\n          end\n          if (w_count == 3'b010) begin\n            z <= 1'b1;\n          end else begin\n            z <= 1'b0;\n          end\n          if (w_count == 3'b011) begin\n            state <= A;\n            w_count <= 3'b0;\n          end\n        end\n      endcase\n    end\n  end\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = clk;\nendmodule",
+                "pass": "测试失败: 1414个样本中有260个不匹配"
+            }
+        ]
+    },
+    {
+        "module_name": "2014_q4a",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input w,\n  input R,\n  input E,\n  input L,\n  output reg Q\n);\n    // Internal register to hold the current state of the shift register\n  reg [0:0] shift_reg;\n\n  always @(posedge clk) begin\n    if (L) begin\n      // Load the value of R into the shift register when L is asserted\n      shift_reg <= {R};\n    end else if (E) begin\n      // Shift the register left and insert w at the rightmost position\n      shift_reg <= {shift_reg[0], w};\n    end\n  end\n\n  // Assign the output Q to the rightmost bit of the shift register\n  assign Q = shift_reg[0];\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = clk;\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "7420",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input p1a,\n  input p1b,\n  input p1c,\n  input p1d,\n  output p1y,\n  input p2a,\n  input p2b,\n  input p2c,\n  input p2d,\n  output p2y\n);\n    // Internal wires for NAND gate outputs\n  wire nand1_out;\n  wire nand2_out;\n\n  // First NAND gate\n  nand nand1 (nand1_out, p1a, p1b, p1c, p1d);\n  // Second NAND gate\n  nand nand2 (nand2_out, p2a, p2b, p2c, p2d);\n\n  // Output assignments\n  assign p1y = nand1_out;\n  assign p2y = nand2_out;\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = p1a;\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "7458",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input p1a,\n  input p1b,\n  input p1c,\n  input p1d,\n  input p1e,\n  input p1f,\n  output p1y,\n  input p2a,\n  input p2b,\n  input p2c,\n  input p2d,\n  output p2y\n);\n    // Intermediate signals for AND gates\n  wire and1_out, and2_out;\n\n  // AND gate 1: p1a, p1b, p1c\n  assign and1_out = p1a & p1b & p1c;\n  // AND gate 2: p1d, p1e, p1f\n  assign and2_out = p1d & p1e & p1f;\n\n  // OR gate 1: p1y is the OR of and1_out and and2_out\n  assign p1y = and1_out | and2_out;\n\n  // AND gate 3: p2a, p2b\n  wire and3_out;\n  assign and3_out = p2a & p2b;\n  // AND gate 4: p2c, p2d\n  wire and4_out;\n  assign and4_out = p2c & p2d;\n\n  // OR gate 2: p2y is the OR of and3_out and and4_out\n  assign p2y = and3_out | and4_out;\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = p1a;\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "alwaysblock1",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input a,\n  input b,\n  output out_assign,\n  output reg out_alwaysblock\n);\n    // Assign statement for AND operation\n  assign out_assign = a & b;\n\n  // Combinational always block for AND operation\n  always @(*) begin\n    out_alwaysblock = a & b;\n  end\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = a;\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "alwaysblock2",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input a,\n  input b,\n  output out_assign,\n  output reg out_always_comb,\n  output reg out_always_ff\n);\n    // Combinational XOR using an assign statement\n  assign out_assign = a ^ b;\n\n  // Combinational XOR using a combinational always block\n  always @(*) begin\n    out_always_comb = a ^ b;\n  end\n\n  // Sequential XOR using a clocked always block\n  always @(posedge clk) begin\n    out_always_ff <= a ^ b;\n  end\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = clk;\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "always_case",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input [2:0] sel,\n  input [3:0] data0,\n  input [3:0] data1,\n  input [3:0] data2,\n  input [3:0] data3,\n  input [3:0] data4,\n  input [3:0] data5,\n  output reg [3:0] out\n);\n    always @(*) begin\n    case(sel)\n      3'b000: out = data0;\n      3'b001: out = data1;\n      3'b010: out = data2;\n      3'b011: out = data3;\n      3'b100: out = data4;\n      3'b101: out = data5;\n      default: out = 4'b0000; // Output 0 for invalid sel\n    endcase\n  end\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = sel;\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "always_case2",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input [3:0] in,\n  output reg [1:0] pos\n);\n    always @(*) begin\n    // Default output to zero\n    pos = 2'b00;\n    // Check each bit in the input\n    if (in[3]) pos = 2'd3; // If bit 3 is high\n    else if (in[2]) pos = 2'd2; // If bit 2 is high\n    else if (in[1]) pos = 2'd1; // If bit 1 is high\n    else if (in[0]) pos = 2'd0; // If bit 0 is high\n  end\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = in;\nendmodule",
+                "pass": "测试失败: 94个样本中有61个不匹配"
+            }
+        ]
+    },
+    {
+        "module_name": "always_casez",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input [7:0] in,\n  output reg [2:0] pos\n);\n    always @(*) begin\n    // Default output to 0\n    pos = 3'b000;\n    // Check each bit of the input\n    for (int i = 0; i < 8; i++) begin\n      if (in[i]) begin\n        pos = i; // Set position to the first high bit\n        break; // Exit loop after finding the first high bit\n      end\n    end\n  end\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = in;\nendmodule",
+                "pass": "编译失败: temp.v:12: sorry: break statements not supported."
+            }
+        ]
+    },
+    {
+        "module_name": "always_if",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input a,\n  input b,\n  input sel_b1,\n  input sel_b2,\n  output out_assign,\n  output reg out_always\n);\n    // Assign output based on the selection logic\n  assign out_assign = (sel_b1 && sel_b2) ? b : a;\n\n  // Always block to implement the same logic using a procedural if statement\n  always @(*) begin\n    if (sel_b1 && sel_b2) begin\n      out_always = b;\n    end else begin\n      out_always = a;\n    end\n  end\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = a;\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "always_if2",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input cpu_overheated,\n  output reg shut_off_computer,\n  input arrived,\n  input gas_tank_empty,\n  output reg keep_driving\n);\n    always @(*) begin\n    if (cpu_overheated)\n      shut_off_computer = 1;\n    else\n      shut_off_computer = 0;\n  end\n\n  always @(*) begin\n    if (~arrived)\n      keep_driving = ~gas_tank_empty;\n    else\n      keep_driving = 0;\n  end\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = cpu_overheated;\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "always_nolatches",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input [15:0] scancode,\n  output reg left,\n  output reg down,\n  output reg right,\n  output reg up\n);\n    // Always block to handle scancode input\n  always @(*) begin\n    // Default outputs to 0\n    left = 0;\n    down = 0;\n    right = 0;\n    up = 0;\n\n    // Check for scancodes\n    case (scancode)\n      16'he06b: left = 1; // Left arrow\n      16'he072: down = 1; // Down arrow\n      16'he074: right = 1; // Right arrow\n      16'he075: up = 1; // Up arrow\n      default: ; // No action for other scancodes\n    endcase\n  end\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = scancode;\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "andgate",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input a,\n  input b,\n  output out\n);\n    // Implement a 2-input AND gate\n  assign out = a & b;\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = a;\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "bugs_addsubz",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input do_sub,\n  input [7:0] a,\n  input [7:0] b,\n  output reg [7:0] out,\n  output reg result_is_zero\n);\n    always @(*) begin\n    if (do_sub) begin\n      out = a - b;\n      result_is_zero = (out == 8'b0);\n    end else begin\n      out = a + b;\n      result_is_zero = (out == 8'b0);\n    end\n  end\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = do_sub;\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "bugs_case",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input [7:0] code,\n  output reg [3:0] out,\n  output reg valid\n);\n    always @(*) begin\n    // Default values\n    out = 4'b0000;\n    valid = 1'b0;\n\n    // Check for valid scancodes\n    case (code)\n      8'h45: begin\n        out = 4'b0000;\n        valid = 1'b1;\n      end\n      8'h16: begin\n        out = 4'b0001;\n        valid = 1'b1;\n      end\n      8'h1e: begin\n        out = 4'b0010;\n        valid = 1'b1;\n      end\n      8'h26: begin\n        out = 4'b0011;\n        valid = 1'b1;\n      end\n      8'h25: begin\n        out = 4'b0100;\n        valid = 1'b1;\n      end\n      8'h2e: begin\n        out = 4'b0101;\n        valid = 1'b1;\n      end\n      8'h36: begin\n        out = 4'b0110;\n        valid = 1'b1;\n      end\n      8'h3d: begin\n        out = 4'b0111;\n        valid = 1'b1;\n      end\n      8'h3e: begin\n        out = 4'b1000;\n        valid = 1'b1;\n      end\n      8'h46: begin\n        out = 4'b1001;\n        valid = 1'b1;\n      end\n      default: begin\n        out = 4'b0000;\n        valid = 1'b0;\n      end\n    endcase\n  end\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = code;\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "bugs_mux2",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input sel,\n  input [7:0] a,\n  input [7:0] b,\n  output reg [7:0] out\n);\n    always @(*) begin\n    if (sel) begin\n      out = b; // Select b when sel is high\n    end else begin\n      out = a; // Select a when sel is low\n    end\n  end\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = sel;\nendmodule",
+                "pass": "测试失败: 114个样本中有111个不匹配"
+            }
+        ]
+    },
+    {
+        "module_name": "circuit1",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input a,\n  input b,\n  output q\n);\n    // Combinational logic to determine output q based on inputs a and b\n  assign q = (a & b) | (a & ~b) | (~a & b);\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = a;\nendmodule",
+                "pass": "测试失败: 120个样本中有69个不匹配"
+            }
+        ]
+    },
+    {
+        "module_name": "circuit10",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input a,\n  input b,\n  output q,\n  output state\n);\n    reg state_reg;\n  wire state_next;\n\n  // Combinational logic to determine the next state\n  assign state_next = (a & b) ? 1'b1 : 1'b0;\n\n  // Sequential logic triggered on the positive edge of the clock\n  always @(posedge clk) begin\n    state_reg <= state_next;\n  end\n\n  // Output assignments\n  assign q = state_reg;\n  assign state = state_reg;\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = clk;\nendmodule",
+                "pass": "测试失败: 232个样本中有16个不匹配"
+            }
+        ]
+    },
+    {
+        "module_name": "circuit2",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input a,\n  input b,\n  input c,\n  input d,\n  output q\n);\n    // Combinational logic to determine output q based on inputs a, b, c, and d\n  assign q = (a & b & c & d) | (a & b & c & ~d) | (a & b & ~c & d) | (a & b & ~c & ~d) |\n              (a & ~b & c & d) | (a & ~b & c & ~d) | (a & ~b & ~c & d) | (a & ~b & ~c & ~d) |\n              (~a & b & c & d) | (~a & b & c & ~d) | (~a & b & ~c & d) | (~a & b & ~c & ~d) |\n              (~a & ~b & c & d) | (~a & ~b & c & ~d) | (~a & ~b & ~c & d) | (~a & ~b & ~c & ~d);\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = a;\nendmodule",
+                "pass": "测试失败: 121个样本中有56个不匹配"
+            }
+        ]
+    },
+    {
+        "module_name": "circuit3",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input a,\n  input b,\n  input c,\n  input d,\n  output q\n);\n    // Combinational logic to determine output q based on inputs a, b, c, and d\n  assign q = (a & b & c & d) | (a & b & c & ~d) | (a & b & ~c & d) | (a & b & ~c & ~d) |\n              (a & ~b & c & d) | (a & ~b & c & ~d) | (a & ~b & ~c & d) | (a & ~b & ~c & ~d) |\n              (~a & b & c & d) | (~a & b & c & ~d) | (~a & b & ~c & d) | (~a & b & ~c & ~d) |\n              (~a & ~b & c & d) | (~a & ~b & c & ~d) | (~a & ~b & ~c & d) | (~a & ~b & ~c & ~d);\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = a;\nendmodule",
+                "pass": "测试失败: 121个样本中有49个不匹配"
+            }
+        ]
+    },
+    {
+        "module_name": "circuit4",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input a,\n  input b,\n  input c,\n  input d,\n  output q\n);\n    // Combinational logic to determine output q based on inputs a, b, c, and d\n  assign q = (a & b & c & d) | (a & b & c & ~d) | (a & b & ~c & d) | (a & b & ~c & ~d) |\n              (a & ~b & c & d) | (a & ~b & c & ~d) | (a & ~b & ~c & d) | (a & ~b & ~c & ~d) |\n              (~a & b & c & d) | (~a & b & c & ~d) | (~a & b & ~c & d) | (~a & b & ~c & ~d) |\n              (~a & ~b & c & d) | (~a & ~b & c & ~d) | (~a & ~b & ~c & d) | (~a & ~b & ~c & ~d);\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = a;\nendmodule",
+                "pass": "测试失败: 121个样本中有30个不匹配"
+            }
+        ]
+    },
+    {
+        "module_name": "circuit5",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input [3:0] a,\n  input [3:0] b,\n  input [3:0] c,\n  input [3:0] d,\n  input [3:0] e,\n  output reg [3:0] q\n);\n    \n  always @(*) begin\n    case ({a, b, c, d, e})\n      5'b00000: q = 4'b0000;\n      5'b00001: q = 4'b0001;\n      5'b00010: q = 4'b0010;\n      5'b00011: q = 4'b0011;\n      5'b00100: q = 4'b0100;\n      5'b00101: q = 4'b0101;\n      5'b00110: q = 4'b0110;\n      5'b00111: q = 4'b0111;\n      5'b01000: q = 4'b1000;\n      5'b01001: q = 4'b1001;\n      5'b01010: q = 4'b1010;\n      5'b01011: q = 4'b1011;\n      5'b01100: q = 4'b1100;\n      5'b01101: q = 4'b1101;\n      5'b01110: q = 4'b1110;\n      5'b01111: q = 4'b1111;\n      5'b10000: q = 4'b0000;\n      5'b10001: q = 4'b0001;\n      5'b10010: q = 4'b0010;\n      5'b10011: q = 4'b0011;\n      5'b10100: q = 4'b0100;\n      5'b10101: q = 4'b0101;\n      5'b101",
+                "pass": "编译失败: testbench.v:1: error: `timescale directive can not be inside a module definition.\ntestbench.v:6: syntax error\ntestbench.v:11: error: malformed statement\ntestbench.v:8: error: Incomprehensible case expression.\ntestbench.v:18: syntax error\ntestbench.v:18: error: malformed statement\ntestbench.v:18: error: Incomprehensible case expression.\ntestbench.v:19: syntax error\ntestbench.v:55: error: malformed statement\ntestbench.v:49: error: Incomprehensible case expression.\ntestbench.v:57: syntax error\ntestbench.v:59: error: Incomprehensible case expression.\ntestbench.v:66: syntax error\ntestbench.v:67: error: malformed statement\ntestbench.v:69: syntax error\ntestbench.v:70: error: malformed statement\ntestbench.v:71: syntax error\ntestbench.v:71: error: malformed statement\ntestbench.v:72: syntax error\ntestbench.v:72: error: malformed statement\ntestbench.v:73: syntax error\ntestbench.v:73: error: malformed statement\ntestbench.v:75: syntax error\ntestbench.v:75: error: malformed statement\ntestbench.v:76: syntax error\ntestbench.v:76: error: malformed statement\ntestbench.v:78: syntax error\ntestbench.v:78: error: malformed statement\ntestbench.v:81: syntax error\ntestbench.v:81: error: malformed statement\ntestbench.v:82: syntax error\ntestbench.v:82: error: malformed statement\ntestbench.v:83: syntax error\ntestbench.v:83: error: malformed statement\ntestbench.v:85: syntax error\ntestbench.v:85: Syntax in assignment statement l-value.\ntestbench.v:86: syntax error\ntestbench.v:87: Syntax in assignment statement l-value.\ntestbench.v:89: syntax error\ntestbench.v:89: error: malformed statement\ntestbench.v:90: syntax error\ntestbench.v:90: error: malformed statement\ntestbench.v:91: syntax error\ntestbench.v:91: error: malformed statement\ntestbench.v:92: syntax error\ntestbench.v:92: error: malformed statement\ntestbench.v:93: syntax error\ntestbench.v:93: error: malformed statement\ntestbench.v:94: syntax error\ntestbench.v:94: error: malformed statement\ntestbench.v:95: syntax error\ntestbench.v:95: error: malformed statement\ntestbench.v:97: syntax error\ntestbench.v:98: error: malformed statement\ntestbench.v:120: warning: implicit definition of wire 'q_ref'.\ntestbench.v:128: warning: implicit definition of wire 'q_dut'."
+            }
+        ]
+    },
+    {
+        "module_name": "circuit6",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input [2:0] a,\n  output reg [15:0] q\n);\n    always @(*) begin\n    case (a)\n      3'b000: q = 16'h1232;\n      3'b001: q = 16'haee0;\n      3'b010: q = 16'h27d4;\n      3'b011: q = 16'h5a0e;\n      3'b100: q = 16'h2066;\n      3'b101: q = 16'h64ce;\n      3'b110: q = 16'hc526;\n      3'b111: q = 16'h2f19;\n      default: q = 16'hxxxx; // Default case to avoid latches\n    endcase\n  end\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = a;\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "circuit7",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input a,\n  output reg q\n);\n    // Sequential logic to implement the given behavior\n  always @(posedge clk) begin\n    if (a) begin\n      q <= 1'b1; // Set q to 1 when a is high\n    end else begin\n      q <= 1'b0; // Set q to 0 when a is low\n    end\n  end\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = clk;\nendmodule",
+                "pass": "测试失败: 123个样本中有120个不匹配"
+            }
+        ]
+    },
+    {
+        "module_name": "circuit8",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clock,\n  input a,\n  output reg p,\n  output reg q\n);\n    // Sequential logic to implement the given behavior\n  always @(posedge clock) begin\n    if (a) begin\n      p <= 1;\n      q <= 1;\n    end else begin\n      p <= 0;\n      q <= 0;\n    end\n  end\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = clock;\nendmodule",
+                "pass": "测试失败: 240个样本中有144个不匹配"
+            }
+        ]
+    },
+    {
+        "module_name": "circuit9",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input a,\n  output reg [2:0] q\n);\n    \n  reg [2:0] state;\n\n  always @(posedge clk) begin\n    case (state)\n      3'b000: begin\n        if (a) begin\n          state <= 3'b001;\n        end\n      end\n      3'b001: begin\n        if (a) begin\n          state <= 3'b010;\n        end else begin\n          state <= 3'b000;\n        end\n      end\n      3'b010: begin\n        if (a) begin\n          state <= 3'b011;\n        end else begin\n          state <= 3'b000;\n        end\n      end\n      3'b011: begin\n        if (a) begin\n          state <= 3'b100;\n        end else begin\n          state <= 3'b000;\n        end\n      end\n      3'b100: begin\n        if (a) begin\n          state <= 3'b101;\n        end else begin\n          state <= 3'b000;\n        end\n      end\n      3'b101: begin\n        if (a) begin\n          state <= 3'b110;\n        end else begin\n          state <= 3'b000;\n        end\n      end\n      3'b110: begin\n        if (a) begin\n          state <= 3'b111;\n        end else begin\n          state <= 3'b000;\n        end\n      end\n      3'b111: begin\n        if (a) begin\n          state <= 3'b000;\n        end else begin\n          state <= 3'b000;\n        end\n      end\n      default: state <= 3'b000;\n    endcase\n  end\n\n  always @(*) begin\n    case (state)\n      3'b000: q = 3'b000;\n      3'b001: q = 3'b001;\n      3'b010: q = 3'b",
+                "pass": "编译失败: temp.v:73: syntax error\ntestbench.v:1: error: `timescale directive can not be inside a module definition.\ntestbench.v:11: error: malformed statement\ntestbench.v:18: syntax error\ntestbench.v:18: error: malformed statement\ntestbench.v:18: error: Incomprehensible case expression.\ntestbench.v:19: syntax error\ntestbench.v:52: error: malformed statement\ntestbench.v:51: error: Incomprehensible case expression.\ntestbench.v:54: syntax error\ntestbench.v:77: error: malformed statement\ntestbench.v:77: error: Incomprehensible case expression.\ntestbench.v:78: syntax error\ntestbench.v:86: error: malformed statement\ntestbench.v:86: error: Incomprehensible case expression.\ntestbench.v:87: syntax error\ntestbench.v:87: error: malformed statement\ntestbench.v:87: error: Incomprehensible case expression.\ntestbench.v:89: syntax error\nI give up."
+            }
+        ]
+    },
+    {
+        "module_name": "conditional",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input [7:0] a,\n  input [7:0] b,\n  input [7:0] c,\n  input [7:0] d,\n  output reg [7:0] min\n);\n    always @(*) begin\n    // Compare all four inputs and find the minimum\n    if (a < b && a < c && a < d)\n      min = a;\n    else if (b < a && b < c && b < d)\n      min = b;\n    else if (c < a && c < b && c < d)\n      min = c;\n    else\n      min = d;\n  end\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = a;\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "conwaylife",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input load,\n  input [255:0] data,\n  output reg [255:0] q\n);\n    \n  reg [15:0] state [0:15];\n  reg [15:0] next_state [0:15];\n\n  integer i, j;\n\n  // Load initial state on the positive edge of the clock\n  always @(posedge clk) begin\n    if (load) begin\n      for (i = 0; i < 16; i = i + 1) begin\n        state[i] <= data[i*16 +: 16];\n      end\n    end\n  end\n\n  // Update the game state on every clock cycle\n  always @(posedge clk) begin\n    for (i = 0; i < 16; i = i + 1) begin\n      for (j = 0; j < 16; j = j + 1) begin\n        // Calculate the number of neighbours for each cell\n        integer neighbours = 0;\n        neighbours = state[(i-1+16)%16][(j-1+16)%16] +\n                     state[(i-1+16)%16][j] +\n                     state[(i-1+16)%16][(j+1)%16] +\n                     state[i][(j-1+16)%16] +\n                     state[i][(j+1)%16] +\n                     state[(i+1)%16][(j-1+16)%16] +\n                     state[(i+1)%16][j] +\n                     state[(i+1)%16][(j+1)%16];\n\n        // Update the next state based on the rules of the game\n        if (state[i][j] == 1 && (neighbours < 2 || neighbours > 3)) begin\n          next_state[i][j] = 0;\n        end else if (state[i][j] == 0 && neighbours == 3) begin\n          next_state[i][j] = 1;\n        end else begin\n          next_state[i][j] = state[i][j];\n        end\n      end\n    end\n\n    // Update the current state to the next",
+                "pass": "编译失败: temp.v:27: warning: Static variable initialization requires explicit lifetime in this context.\ntestbench.v:1: error: `timescale directive can not be inside a module definition.\ntestbench.v:6: syntax error\ntestbench.v:13: error: malformed statement\ntestbench.v:15: syntax error\ntestbench.v:15: Syntax in assignment statement l-value.\ntestbench.v:16: syntax error\ntestbench.v:16: Syntax in assignment statement l-value.\ntestbench.v:18: syntax error\ntestbench.v:19: Syntax in assignment statement l-value."
+            }
+        ]
+    },
+    {
+        "module_name": "count10",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input reset,\n  output reg [3:0] q\n);\n    // Synchronous reset and decade counter logic\n  always @(posedge clk) begin\n    if (reset) begin\n      q <= 4'b0000; // Reset counter to 0\n    end else begin\n      if (q == 4'b1001) begin\n        q <= 4'b0000; // Reset to 0 after reaching 9\n      end else begin\n        q <= q + 1; // Increment counter\n      end\n    end\n  end\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = clk;\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "count15",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input reset,\n  output reg [3:0] q\n);\n    // Synchronous reset and counter logic\n  always @(posedge clk) begin\n    if (reset) begin\n      q <= 4'b0000; // Reset counter to 0\n    end else begin\n      q <= q + 1; // Increment counter\n    end\n  end\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = clk;\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "count1to10",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input reset,\n  output reg [3:0] q\n);\n    // Always block triggered on the positive edge of the clock\n  always @(posedge clk) begin\n    if (reset) begin\n      q <= 4'b0001; // Reset the counter to 1\n    end else if (q == 4'b1010) begin\n      q <= 4'b0001; // Reset to 1 after reaching 10\n    end else begin\n      q <= q + 1; // Increment the counter\n    end\n  end\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = clk;\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "countbcd",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input reset,\n  output [3:1] ena,\n  output reg [15:0] q\n);\n    \n  reg [3:0] ones;\n  reg [3:0] tens;\n  reg [3:0] hundreds;\n  reg [3:0] thousands;\n\n  always @(posedge clk) begin\n    if (reset) begin\n      ones <= 4'b0000;\n      tens <= 4'b0000;\n      hundreds <= 4'b0000;\n      thousands <= 4'b0000;\n      q <= 16'b0000000000000000;\n    end else begin\n      // Increment ones\n      if (ones == 4'b1001) begin\n        ones <= 4'b0000;\n        ena[1] <= 1'b1; // Enable tens\n      end else begin\n        ones <= ones + 1;\n        ena[1] <= 1'b0;\n      end\n\n      // Increment tens\n      if (tens == 4'b1001 && ena[1]) begin\n        tens <= 4'b0000;\n        ena[2] <= 1'b1; // Enable hundreds\n      end else if (ena[1]) begin\n        tens <= tens + 1;\n        ena[2] <= 1'b0;\n      end\n\n      // Increment hundreds\n      if (hundreds == 4'b1001 && ena[2]) begin\n        hundreds <= 4'b0000;\n        ena[3] <= 1'b1; // Enable thousands\n      end else if (ena[2]) begin\n        hundreds <= hundreds + 1;\n        ena[3] <= 1'b0;\n      end\n\n      // Increment thousands\n      if (thousands == 4'b1001 && ena[3]) begin\n        thousands <= 4'b0000;\n      end else if (ena[3]) begin\n        thousands <= thousands + 1;\n      end\n\n      // Update output\n      q <= {thousands, hundreds, tens, ones};\n    end\n  end\n\n    (* keep = \"true\"",
+                "pass": "编译失败: testbench.v:2: error: macro names cannot be directive keywords ('`define'); replaced with nothing.\ntestbench.v:3: error: macro names cannot be directive keywords ('`define'); replaced with nothing.\ntestbench.v:1: error: `timescale directive can not be inside a module definition.\ntestbench.v:2: syntax error\ntestbench.v:12: error: invalid module item."
+            }
+        ]
+    },
+    {
+        "module_name": "counter_2bc",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input areset,\n  input train_valid,\n  input train_taken,\n  output logic [1:0] state\n);\n    // Asynchronous reset and counter logic\n  always_ff @(posedge clk or posedge areset) begin\n    if (areset) begin\n      state <= 2'b01; // Reset to weakly not-taken state\n    end else if (train_valid) begin\n      if (train_taken) begin\n        if (state < 2'b11) // Increment if less than 3\n          state <= state + 1;\n      end else begin\n        if (state > 2'b00) // Decrement if greater than 0\n          state <= state - 1;\n      end\n    end\n  end\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = clk;\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "countslow",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input slowena,\n  input reset,\n  output reg [3:0] q\n);\n    // Always block triggered on the positive edge of the clock\n  always @(posedge clk) begin\n    if (reset) begin\n      q <= 4'b0000; // Reset the counter to 0\n    end else if (slowena) begin\n      if (q == 4'b1001) begin\n        q <= 4'b0000; // Reset to 0 after reaching 9\n      end else begin\n        q <= q + 1; // Increment the counter\n      end\n    end\n  end\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = clk;\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "count_clock",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input reset,\n  input ena,\n  output reg pm,\n  output reg [7:0] hh,\n  output reg [7:0] mm,\n  output reg [7:0] ss\n);\n    reg [5:0] count; // 6-bit counter for seconds\n  reg [5:0] minute_count; // 6-bit counter for minutes\n  reg [4:0] hour_count; // 5-bit counter for hours\n  reg am_pm; // flag to indicate AM/PM\n\n  always @(posedge clk) begin\n    if (reset) begin\n      count <= 0;\n      minute_count <= 0;\n      hour_count <= 0;\n      am_pm <= 0;\n      pm <= 0;\n      hh <= 8'b00000000;\n      mm <= 8'b00000000;\n      ss <= 8'b00000000;\n    end else if (ena) begin\n      if (count == 59) begin\n        count <= 0;\n        if (minute_count == 59) begin\n          minute_count <= 0;\n          if (hour_count == 11) begin\n            hour_count <= 0;\n            am_pm <= ~am_pm; // Toggle AM/PM\n          end else begin\n            hour_count <= hour_count + 1;\n          end\n        end else begin\n          minute_count <= minute_count + 1;\n        end\n      end else begin\n        count <= count + 1;\n      end\n\n      // Update BCD outputs\n      ss <= count;\n      mm <= {1'b0, minute_count};\n      hh <= {1'b0, hour_count};\n      pm <= am_pm;\n    end\n  end\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = clk;\nendmodule",
+                "pass": "测试失败: 200000个样本中有199999个不匹配"
+            }
+        ]
+    },
+    {
+        "module_name": "dff",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input d,\n  output reg q\n);\n    // D flip-flop implementation\n  always @(posedge clk) begin\n    q <= d;  // On the rising edge of clk, update q with the value of d\n  end\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = clk;\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "dff16e",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input resetn,\n  input [1:0] byteena,\n  input [15:0] d,\n  output reg [15:0] q\n);\n    // Internal register array to hold the 16 D flip-flops\n  reg [15:0] reg_array;\n\n  always @(posedge clk) begin\n    if (!resetn) begin\n      // Synchronous reset: set all registers to 0\n      reg_array <= 16'b0;\n    end else begin\n      // Write data to the registers based on byteena\n      if (byteena[1]) begin\n        reg_array[15:8] <= d[15:8];\n      end\n      if (byteena[0]) begin\n        reg_array[7:0] <= d[7:0];\n      end\n    end\n  end\n\n  // Assign the output to the current state of the register array\n  assign q = reg_array;\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = clk;\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "dff8",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input [7:0] d,\n  output reg [7:0] q\n);\n    // Declare an array of 8 D flip-flops\n  reg [7:0] dff;\n\n  // On the positive edge of the clock, update the flip-flops with the input data\n  always @(posedge clk) begin\n    dff <= d;\n  end\n\n  // Assign the output to the current value of the flip-flops\n  always @* begin\n    q = dff;\n  end\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = clk;\nendmodule",
+                "pass": "测试失败: 41个样本中有1个不匹配"
+            }
+        ]
+    },
+    {
+        "module_name": "dff8ar",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input [7:0] d,\n  input areset,\n  output reg [7:0] q\n);\n    // Asynchronous reset and D flip-flop implementation\n  always @(posedge clk or posedge areset) begin\n    if (areset) begin\n      q <= 8'b0;  // Reset output to 0\n    end else begin\n      q <= d;     // Capture input d to output q\n    end\n  end\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = clk;\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "dff8p",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input [7:0] d,\n  input reset,\n  output reg [7:0] q\n);\n    reg [7:0] dff_out;\n\n  // D flip-flop with active high synchronous reset\n  always @(negedge clk) begin\n    if (reset) begin\n      dff_out <= 8'h34; // Reset to 0x34\n    end else begin\n      dff_out <= d; // Store input d\n    end\n  end\n\n  // Output assignment\n  always @(posedge clk) begin\n    q <= dff_out; // Output the stored value\n  end\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = clk;\nendmodule",
+                "pass": "测试失败: 436个样本中有210个不匹配"
+            }
+        ]
+    },
+    {
+        "module_name": "dff8r",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input [7:0] d,\n  input reset,\n  output reg [7:0] q\n);\n    // Internal register to hold the output of each D flip-flop\n  reg [7:0] dff_out;\n\n  // Sequential logic to implement the D flip-flops\n  always @(posedge clk) begin\n    if (reset) begin\n      dff_out <= 8'b0; // Reset all DFFs to 0\n    end else begin\n      dff_out <= d; // Capture the input data\n    end\n  end\n\n  // Assign the output of the last D flip-flop to the output port\n  always @(posedge clk) begin\n    if (reset) begin\n      q <= 8'b0; // Reset output to 0\n    end else begin\n      q <= dff_out; // Output the value of the last DFF\n    end\n  end\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = clk;\nendmodule",
+                "pass": "测试失败: 432个样本中有377个不匹配"
+            }
+        ]
+    },
+    {
+        "module_name": "dualedge",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input d,\n  output reg q\n);\n    // Internal register to hold the value of the flip-flop\n  reg q_int;\n\n  // Always block triggered on both edges of the clock\n  always @(posedge clk or negedge clk) begin\n    q_int <= d; // Capture the input data on the rising edge\n  end\n\n  // Assign the internal register to the output\n  always @(posedge clk) begin\n    q <= q_int; // Update the output on the rising edge\n  end\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = clk;\nendmodule",
+                "pass": "测试失败: 224个样本中有108个不匹配"
+            }
+        ]
+    },
+    {
+        "module_name": "ece241_2013_q12",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input enable,\n  input S,\n  input A,\n  input B,\n  input C,\n  output reg Z\n);\n    reg [7:0] shift_reg;\n\n  // 8-bit shift register with synchronous enable\n  always @(posedge clk) begin\n    if (enable) begin\n      shift_reg <= {shift_reg[6:0], S}; // Shift in the new bit\n    end\n  end\n\n  // Multiplexer to select output based on ABC\n  always @(*) begin\n    case ({A, B, C})\n      3'b000: Z = shift_reg[0];\n      3'b001: Z = shift_reg[1];\n      3'b010: Z = shift_reg[2];\n      3'b011: Z = shift_reg[3];\n      3'b100: Z = shift_reg[4];\n      3'b101: Z = shift_reg[5];\n      3'b110: Z = shift_reg[6];\n      3'b111: Z = shift_reg[7];\n      default: Z = 1'b0; // Default case to avoid latches\n    endcase\n  end\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = clk;\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "ece241_2013_q2",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input a,\n  input b,\n  input c,\n  input d,\n  output out_sop,\n  output out_pos\n);\n    \n  // Intermediate wires for sum-of-products and product-of-sums\n  wire w1, w2, w3, w4, w5, w6, w7, w8, w9, w10, w11, w12, w13, w14, w15, w16, w17, w18, w19, w20, w21, w22, w23, w24, w25, w26, w27, w28, w29, w30, w31, w32, w33, w34, w35, w36, w37, w38, w39, w40, w41, w42, w43, w44, w45, w46, w47, w48, w49, w50, w51, w52, w53, w54, w55, w56, w57, w58, w59, w60, w61, w62, w63, w64, w65, w66, w67, w68, w69, w70, w71, w72, w73, w74, w75, w76, w77, w78, w79, w80, w81, w82, w83, w84, w85, w86, w87, w88, w89, w90, w91, w92, w93, w94, w95, w96, w97, w98, w99, w100, w101, w102, w103, w104, w105, w106, w107, w108, w109, w110, w111, w112, w113, w114, w115, w116, w117, w118, w119, w120",
+                "pass": "编译失败: testbench.v:1: error: `timescale directive can not be inside a module definition.\ntestbench.v:6: syntax error\ntestbench.v:12: error: invalid module item."
+            }
+        ]
+    },
+    {
+        "module_name": "ece241_2013_q4",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input reset,\n  input [2:0] s,\n  output reg fr2,\n  output reg fr1,\n  output reg fr0,\n  output reg dfr\n);\n    \n  reg [1:0] prev_level;\n\n  always @(posedge clk) begin\n    if (reset) begin\n      fr2 <= 1'b0;\n      fr1 <= 1'b0;\n      fr0 <= 1'b0;\n      dfr <= 1'b0;\n      prev_level <= 2'b00;\n    end else begin\n      // Determine the current level based on the sensor inputs\n      case (s)\n        3'b000: prev_level <= 2'b00;\n        3'b001: prev_level <= 2'b00;\n        3'b010: prev_level <= 2'b01;\n        3'b011: prev_level <= 2'b01;\n        3'b100: prev_level <= 2'b10;\n        3'b101: prev_level <= 2'b10;\n        3'b110: prev_level <= 2'b11;\n        3'b111: prev_level <= 2'b11;\n      endcase\n\n      // Determine the flow rate based on the current level and previous level\n      case (prev_level)\n        2'b00: begin\n          fr2 <= 1'b0;\n          fr1 <= 1'b0;\n          fr0 <= 1'b0;\n          dfr <= 1'b0;\n        end\n        2'b01: begin\n          fr2 <= 1'b0;\n          fr1 <= 1'b0;\n          fr0 <= 1'b1;\n          dfr <= 1'b0;\n        end\n        2'b10: begin\n          fr2 <= 1'b0;\n          fr1 <= 1'b1;\n          fr0 <= 1'b1;\n          dfr <= 1'b0;\n        end\n        2'b11: begin\n          fr2 <= 1'b1;\n          fr1 <= 1'b1;\n          fr0 <= 1'b1;\n          dfr <=",
+                "pass": "编译失败: testbench.v:1: error: `timescale directive can not be inside a module definition.\ntestbench.v:6: syntax error\ntestbench.v:13: error: malformed statement\ntestbench.v:19: syntax error\ntestbench.v:19: error: malformed statement\ntestbench.v:20: syntax error\ntestbench.v:22: error: malformed statement\ntestbench.v:24: syntax error\ntestbench.v:27: error: malformed statement\ntestbench.v:28: syntax error\ntestbench.v:28: error: malformed statement\ntestbench.v:47: syntax error\ntestbench.v:50: Syntax in assignment statement l-value.\ntestbench.v:51: syntax error\ntestbench.v:51: error: malformed statement\ntestbench.v:52: syntax error\ntestbench.v:53: Syntax in assignment statement l-value.\ntestbench.v:87: syntax error\ntestbench.v:98: error: malformed statement\ntestbench.v:93: error: Incomprehensible case expression.\ntestbench.v:100: syntax error\ntestbench.v:101: error: malformed statement\ntestbench.v:101: error: Incomprehensible case expression.\ntestbench.v:103: syntax error\ntestbench.v:110: error: Incomprehensible case expression.\ntestbench.v:119: syntax error\ntestbench.v:119: error: malformed statement\ntestbench.v:121: syntax error\ntestbench.v:123: Syntax in assignment statement l-value.\ntestbench.v:124: syntax error\ntestbench.v:124: Syntax in assignment statement l-value.\ntestbench.v:125: syntax error\ntestbench.v:125: Syntax in assignment statement l-value.\ntestbench.v:126: syntax error\ntestbench.v:126: Syntax in assignment statement l-value.\ntestbench.v:127: syntax error\ntestbench.v:127: Syntax in assignment statement l-value.\ntestbench.v:128: syntax error\ntestbench.v:128: Syntax in assignment statement l-value.\ntestbench.v:129: syntax error\ntestbench.v:129: Syntax in assignment statement l-value.\ntestbench.v:130: syntax error\ntestbench.v:134: error: malformed statement\ntestbench.v:136: syntax error\ntestbench.v:137: error: malformed statement\ntestbench.v:138: syntax error\ntestbench.v:138: error: malformed statement\ntestbench.v:139: syntax error\ntestbench.v:139: error: malformed statement\ntestbench.v:140: syntax error\ntestbench.v:140: error: malformed statement\ntestbench.v:141: syntax error\ntestbench.v:141: error: malformed statement\ntestbench.v:142: syntax error\ntestbench.v:142: error: malformed statement\ntestbench.v:143: syntax error\ntestbench.v:143: error: malformed statement\ntestbench.v:144: syntax error\ntestbench.v:144: error: malformed statement\ntestbench.v:145: syntax error\ntestbench.v:145: error: malformed statement\ntestbench.v:146: syntax error\ntestbench.v:146: error: malformed statement\ntestbench.v:148: syntax error\ntestbench.v:148: error: malformed statement\ntestbench.v:149: syntax error\ntestbench.v:149: error: malformed statement\ntestbench.v:151: syntax error\ntestbench.v:151: error: malformed statement\ntestbench.v:154: syntax error\ntestbench.v:154: error: malformed statement\ntestbench.v:155: syntax error\ntestbench.v:155: error: malformed statement\ntestbench.v:156: syntax error\ntestbench.v:156: error: malformed statement\ntestbench.v:158: syntax error\ntestbench.v:158: Syntax in assignment statement l-value.\ntestbench.v:159: syntax error\ntestbench.v:160: Syntax in assignment statement l-value.\ntestbench.v:162: syntax error\ntestbench.v:162: error: malformed statement\ntestbench.v:163: syntax error\ntestbench.v:163: error: malformed statement\ntestbench.v:164: syntax error\ntestbench.v:164: error: malformed statement\ntestbench.v:165: syntax error\ntestbench.v:165: error: malformed statement\ntestbench.v:166: syntax error\ntestbench.v:166: error: malformed statement\ntestbench.v:167: syntax error\ntestbench.v:167: error: malformed statement\ntestbench.v:168: syntax error\ntestbench.v:168: error: malformed statement\ntestbench.v:169: syntax error\ntestbench.v:169: error: malformed statement\ntestbench.v:170: syntax error\ntestbench.v:170: error: malformed statement\ntestbench.v:171: syntax error\ntestbench.v:171: error: malformed statement\ntestbench.v:173: syntax error\ntestbench.v:174: error: malformed statement\ntestbench.v:191: warning: implicit definition of wire 'fr2_ref'.\ntestbench.v:192: warning: implicit definition of wire 'fr1_ref'.\ntestbench.v:193: warning: implicit definition of wire 'fr0_ref'.\ntestbench.v:194: warning: implicit definition of wire 'dfr_ref'.\ntestbench.v:200: warning: implicit definition of wire 'fr2_dut'.\ntestbench.v:201: warning: implicit definition of wire 'fr1_dut'.\ntestbench.v:202: warning: implicit definition of wire 'fr0_dut'.\ntestbench.v:203: warning: implicit definition of wire 'dfr_dut'."
+            }
+        ]
+    },
+    {
+        "module_name": "ece241_2013_q7",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input j,\n  input k,\n  output reg Q\n);\n    reg Qold;\n\n  always @(posedge clk) begin\n    if (j == 0 && k == 0) begin\n      Qold <= Qold; // No change\n    end else if (j == 0 && k == 1) begin\n      Qold <= 0; // Set Qold to 0\n    end else if (j == 1 && k == 0) begin\n      Qold <= 1; // Set Qold to 1\n    end else if (j == 1 && k == 1) begin\n      Qold <= ~Qold; // Toggle Qold\n    end\n  end\n\n  assign Q = Qold; // Output the current state of Qold\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = clk;\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "ece241_2013_q8",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input aresetn,\n  input x,\n  output reg z\n);\n    // Define the states of the FSM\n  parameter S0 = 2'b00, S1 = 2'b01, S2 = 2'b10;\n  reg [1:0] state, next_state;\n\n  // Sequential logic for state transition\n  always @(posedge clk or negedge aresetn) begin\n    if (~aresetn) begin\n      state <= S0;  // Reset to state S0\n      z <= 1'b0;    // Reset output z\n    end else begin\n      state <= next_state;\n    end\n  end\n\n  // Combinational logic for next state and output\n  always @(*) begin\n    case (state)\n      S0: begin\n        if (x) begin\n          next_state = S1;\n          z = 1'b0;\n        end else begin\n          next_state = S0;\n          z = 1'b0;\n        end\n      end\n      S1: begin\n        if (x) begin\n          next_state = S2;\n          z = 1'b0;\n        end else begin\n          next_state = S0;\n          z = 1'b0;\n        end\n      end\n      S2: begin\n        if (x) begin\n          next_state = S0;\n          z = 1'b1;  // Set output z to 1 when \"101\" is detected\n        end else begin\n          next_state = S0;\n          z = 1'b0;\n        end\n      end\n      default: begin\n        next_state = S0;\n        z = 1'b0;\n      end\n    endcase\n  end\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = clk;\nendmodule",
+                "pass": "测试失败: 440个样本中有75个不匹配"
+            }
+        ]
+    },
+    {
+        "module_name": "ece241_2014_q1c",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input [7:0] a,\n  input [7:0] b,\n  output [7:0] s,\n  output overflow\n);\n    // Internal wire to hold the sum of a and b\n  wire [8:0] sum;\n\n  // Perform addition of a and b, including the carry bit\n  assign sum = {1'b0, a} + {1'b0, b};\n\n  // Output the lower 8 bits of the sum\n  assign s = sum[7:0];\n\n  // Overflow occurs if the sign of a and b are the same and the sign of the sum is different\n  assign overflow = (a[7] == b[7]) && (a[7] != sum[7]);\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = a;\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "ece241_2014_q3",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input c,\n  input d,\n  output [3:0] mux_in\n);\n    // Internal signals for the 2-to-1 multiplexers\n  wire mux1_out, mux2_out, mux3_out, mux4_out;\n\n  // 2-to-1 multiplexers implementation\n  assign mux1_out = c & d; // ab = 00\n  assign mux2_out = c & ~d; // ab = 01\n  assign mux3_out = ~c & d; // ab = 10\n  assign mux4_out = ~c & ~d; // ab = 11\n\n  // 4-to-1 multiplexer output\n  assign mux_in[0] = mux1_out;\n  assign mux_in[1] = mux2_out;\n  assign mux_in[2] = mux3_out;\n  assign mux_in[3] = mux4_out;\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = c;\nendmodule",
+                "pass": "测试失败: 60个样本中有60个不匹配"
+            }
+        ]
+    },
+    {
+        "module_name": "ece241_2014_q4",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input x,\n  output z\n);\n    reg [2:0] dff_out;\n  wire [2:0] and_out;\n  wire [2:0] or_out;\n  wire [2:0] xor_out;\n\n  // D flip-flops\n  always @(posedge clk) begin\n    dff_out <= {dff_out[1:0], x};\n  end\n\n  // AND gate\n  assign and_out[0] = dff_out[0] & ~dff_out[1];\n  assign and_out[1] = dff_out[1] & ~dff_out[2];\n  assign and_out[2] = dff_out[2] & ~dff_out[0];\n\n  // OR gate\n  assign or_out[0] = dff_out[0] | ~dff_out[1];\n  assign or_out[1] = dff_out[1] | ~dff_out[2];\n  assign or_out[2] = dff_out[2] | ~dff_out[0];\n\n  // XOR gate\n  assign xor_out[0] = dff_out[0] ^ dff_out[1];\n  assign xor_out[1] = dff_out[1] ^ dff_out[2];\n  assign xor_out[2] = dff_out[2] ^ dff_out[0];\n\n  // NOR gate\n  assign z = ~(and_out[0] | or_out[0] | xor_out[0] |\n               and_out[1] | or_out[1] | xor_out[1] |\n               and_out[2] | or_out[2] | xor_out[2]);\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = clk;\nendmodule",
+                "pass": "测试失败: 118个样本中有23个不匹配"
+            }
+        ]
+    },
+    {
+        "module_name": "ece241_2014_q5a",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input areset,\n  input x,\n  output z\n);\n    \n  reg [1:0] state;\n  reg [1:0] next_state;\n  reg [1:0] count;\n  reg [1:0] next_count;\n  reg [1:0] complement;\n  reg [1:0] next_complement;\n\n  // State encoding\n  parameter IDLE = 2'b00;\n  parameter COUNT = 2'b01;\n  parameter COMPLEMENT = 2'b10;\n\n  // State transition and output logic\n  always @(posedge clk or posedge areset) begin\n    if (areset) begin\n      state <= IDLE;\n      count <= 2'b00;\n      complement <= 2'b00;\n    end else begin\n      state <= next_state;\n      count <= next_count;\n      complement <= next_complement;\n    end\n  end\n\n  // Next state logic\n  always @(*) begin\n    case (state)\n      IDLE: begin\n        if (x) begin\n          next_state = COUNT;\n          next_count = 2'b01;\n          next_complement = 2'b00;\n        end else begin\n          next_state = IDLE;\n          next_count = 2'b00;\n          next_complement = 2'b00;\n        end\n      end\n      COUNT: begin\n        if (x) begin\n          next_count = count + 1;\n          next_state = COUNT;\n        end else begin\n          next_state = COMPLEMENT;\n          next_complement = ~count;\n        end\n      end\n      COMPLEMENT: begin\n        next_state = IDLE;\n        next_count = 2'b00;\n        next_complement = 2'b00;\n      end\n      default: begin\n        next_state = IDLE;\n        next_count = 2'b00;\n        next_complement = 2'b00;\n      end\n    endcase\n  end\n\n  // Output logic\n  assign z = complement;\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_0",
+                "pass": "编译失败: testbench.v:1: error: `timescale directive can not be inside a module definition.\ntestbench.v:6: syntax error\ntestbench.v:13: error: malformed statement"
+            }
+        ]
+    },
+    {
+        "module_name": "ece241_2014_q5b",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input areset,\n  input x,\n  output z\n);\n    // State encoding using one-hot encoding\n  parameter A = 2'b01;\n  parameter B = 2'b10;\n\n  reg [1:0] state, next_state;\n\n  // Sequential logic for state transition\n  always @(posedge clk or posedge areset) begin\n    if (areset) begin\n      state <= A;  // Reset to state A\n    end else begin\n      state <= next_state;\n    end\n  end\n\n  // Combinational logic for next state and output\n  always @(*) begin\n    case (state)\n      A: begin\n        if (x) begin\n          next_state = B;\n          z = 1'b1;  // Output z is 1 when in state A and x is 1\n        end else begin\n          next_state = A;\n          z = 1'b0;  // Output z is 0 when in state A and x is 0\n        end\n      end\n      B: begin\n        if (x) begin\n          next_state = B;\n          z = 1'b0;  // Output z is 0 when in state B and x is 1\n        end else begin\n          next_state = A;\n          z = 1'b1;  // Output z is 1 when in state B and x is 0\n        end\n      end\n      default: begin\n        next_state = A;\n        z = 1'b0;\n      end\n    endcase\n  end\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = clk;\nendmodule",
+                "pass": "编译失败: temp.v:28: error: z is not a valid l-value in tb.top_module1.\ntemp.v:5:      : z is declared here as wire.\ntemp.v:31: error: z is not a valid l-value in tb.top_module1.\ntemp.v:5:      : z is declared here as wire.\ntemp.v:37: error: z is not a valid l-value in tb.top_module1.\ntemp.v:5:      : z is declared here as wire.\ntemp.v:40: error: z is not a valid l-value in tb.top_module1.\ntemp.v:5:      : z is declared here as wire.\ntemp.v:45: error: z is not a valid l-value in tb.top_module1.\ntemp.v:5:      : z is declared here as wire.\n5 error(s) during elaboration."
+            }
+        ]
+    },
+    {
+        "module_name": "edgecapture",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input reset,\n  input [31:0] in,\n  output reg [31:0] out\n);\n    reg [31:0] prev_in;\n\n  always @(posedge clk) begin\n    if (reset) begin\n      out <= 32'b0; // Reset output to 0\n      prev_in <= 32'b0; // Reset previous input\n    end else begin\n      // Capture the change from 1 to 0\n      if (in[0] && !prev_in[0]) begin\n        out[0] <= 1'b1; // Capture the first bit\n      end else if (!in[0] && prev_in[0]) begin\n        out[0] <= 1'b0; // Reset the captured bit\n      end\n\n      // Capture the change for the remaining bits\n      for (int i = 1; i < 32; i++) begin\n        if (in[i] && !prev_in[i]) begin\n          out[i] <= 1'b1; // Capture the bit\n        end else if (!in[i] && prev_in[i]) begin\n          out[i] <= 1'b0; // Reset the captured bit\n        end\n      end\n\n      // Update previous input\n      prev_in <= in;\n    end\n  end\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = clk;\nendmodule",
+                "pass": "测试失败: 266个样本中有241个不匹配"
+            }
+        ]
+    },
+    {
+        "module_name": "edgedetect",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input [7:0] in,\n  output reg [7:0] pedge\n);\n    reg [7:0] prev_in;\n\n  always @(posedge clk) begin\n    // Detect positive edge of each bit\n    pedge <= (in & ~prev_in);\n    prev_in <= in; // Update previous input\n  end\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = clk;\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "edgedetect2",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input [7:0] in,\n  output reg [7:0] anyedge\n);\n    reg [7:0] prev_in;\n\n  always @(posedge clk) begin\n    // Detect any edge in the input signal\n    anyedge <= (in ^ prev_in);\n    prev_in <= in; // Update previous input\n  end\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = clk;\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "fadd",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input a,\n  input b,\n  input cin,\n  output cout,\n  output sum\n);\n    // Full adder logic\n  assign sum = a ^ b ^ cin;  // Sum is the XOR of inputs\n  assign cout = (a & b) | (a & cin) | (b & cin);  // Carry out is the OR of all possible combinations\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = a;\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "fsm1",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input in,\n  input areset,\n  output out\n);\n    reg [1:0] state, next_state;\n\n  // State transition on clock edge\n  always @(posedge clk or posedge areset) begin\n    if (areset) begin\n      state <= 2'b01; // Reset to state B\n    end else begin\n      state <= next_state;\n    end\n  end\n\n  // Next state logic\n  always @(*) begin\n    case (state)\n      2'b01: next_state = in ? 2'b01 : 2'b00; // A -> B\n      2'b00: next_state = in ? 2'b00 : 2'b10; // B -> A\n      2'b10: next_state = in ? 2'b10 : 2'b11; // A -> A\n      2'b11: next_state = in ? 2'b11 : 2'b01; // B -> B\n      default: next_state = 2'b01; // Default to B\n    endcase\n  end\n\n  // Output logic\n  assign out = (state == 2'b01); // Output is high when in state B\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = clk;\nendmodule",
+                "pass": "测试失败: 228个样本中有40个不匹配"
+            }
+        ]
+    },
+    {
+        "module_name": "fsm1s",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input in,\n  input reset,\n  output out\n);\n    // State encoding\n  parameter B = 1'b0;\n  parameter A = 1'b1;\n\n  // State register\n  reg state;\n\n  // Output register\n  reg out_reg;\n\n  // State transition and output logic\n  always @(posedge clk) begin\n    if (reset) begin\n      state <= B; // Reset to state B\n      out_reg <= 1'b1; // Output is 1 in state B\n    end else begin\n      case (state)\n        B: begin\n          if (in) begin\n            state <= A; // Transition to state A\n            out_reg <= 1'b0; // Output is 0 in state A\n          end\n        end\n        A: begin\n          if (in) begin\n            state <= A; // Stay in state A\n            out_reg <= 1'b0; // Output is 0 in state A\n          end else begin\n            state <= B; // Transition to state B\n            out_reg <= 1'b1; // Output is 1 in state B\n          end\n        end\n      endcase\n    end\n  end\n\n  // Assign output\n  assign out = out_reg;\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = clk;\nendmodule",
+                "pass": "测试失败: 230个样本中有79个不匹配"
+            }
+        ]
+    },
+    {
+        "module_name": "fsm2",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input j,\n  input k,\n  input areset,\n  output out\n);\n    reg out_reg;\n  reg [1:0] state_reg;\n\n  // State encoding\n  localparam OFF = 2'b00;\n  localparam ON = 2'b01;\n\n  // State transition and output logic\n  always @(posedge clk or posedge areset) begin\n    if (areset) begin\n      state_reg <= OFF;\n      out_reg <= 1'b0;\n    end else begin\n      case (state_reg)\n        OFF: begin\n          if (j) begin\n            state_reg <= ON;\n            out_reg <= 1'b1;\n          end\n        end\n        ON: begin\n          if (k) begin\n            state_reg <= OFF;\n            out_reg <= 1'b0;\n          end\n        end\n      endcase\n    end\n  end\n\n  // Output assignment\n  assign out = out_reg;\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = clk;\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "fsm2s",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input j,\n  input k,\n  input reset,\n  output out\n);\n    // State encoding\n  parameter OFF = 1'b0;\n  parameter ON = 1'b1;\n\n  // State register\n  reg state;\n\n  // Output register\n  reg out_reg;\n\n  // State transition and output logic\n  always @(posedge clk) begin\n    if (reset) begin\n      state <= OFF;  // Reset to OFF state\n      out_reg <= 1'b0;  // Output is 0 on reset\n    end else begin\n      case (state)\n        OFF: begin\n          if (j) begin\n            state <= ON;  // Transition to ON state if j is high\n            out_reg <= 1'b1;  // Set output to 1\n          end\n        end\n        ON: begin\n          if (k) begin\n            state <= OFF;  // Transition to OFF state if k is high\n            out_reg <= 1'b0;  // Set output to 0\n          end\n        end\n      endcase\n    end\n  end\n\n  // Output assignment\n  assign out = out_reg;\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = clk;\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "fsm3",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input in,\n  input areset,\n  output out\n);\n    // State encoding\n  parameter A = 2'b00;\n  parameter B = 2'b01;\n  parameter C = 2'b10;\n  parameter D = 2'b11;\n\n  // State register\n  reg [1:0] state, next_state;\n\n  // Output register\n  reg out_reg;\n\n  // State transition logic\n  always @(posedge clk or posedge areset) begin\n    if (areset) begin\n      state <= A;\n      out_reg <= 0;\n    end else begin\n      state <= next_state;\n    end\n  end\n\n  // Next state logic\n  always @(*) begin\n    case (state)\n      A: begin\n        if (in) begin\n          next_state = B;\n          out_reg = 0;\n        end else begin\n          next_state = A;\n          out_reg = 0;\n        end\n      end\n      B: begin\n        if (in) begin\n          next_state = C;\n          out_reg = 0;\n        end else begin\n          next_state = B;\n          out_reg = 0;\n        end\n      end\n      C: begin\n        if (in) begin\n          next_state = D;\n          out_reg = 0;\n        end else begin\n          next_state = A;\n          out_reg = 0;\n        end\n      end\n      D: begin\n        if (in) begin\n          next_state = C;\n          out_reg = 1;\n        end else begin\n          next_state = B;\n          out_reg = 0;\n        end\n      end\n      default: begin\n        next_state = A;\n        out_reg = 0;\n      end\n    endcase\n  end\n\n  // Output assignment\n  assign out = out_reg;\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = clk;\nendmodule",
+                "pass": "测试失败: 230个样本中有45个不匹配"
+            }
+        ]
+    },
+    {
+        "module_name": "fsm3comb",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input in,\n  input [1:0] state,\n  output reg [1:0] next_state,\n  output out\n);\n    // Combinational logic for state transition and output\n  always @(*) begin\n    case (state)\n      2'b00: begin // State A\n        if (in) begin\n          next_state = 2'b01; // Transition to B\n        end else begin\n          next_state = 2'b00; // Stay in A\n        end\n      end\n      2'b01: begin // State B\n        if (in) begin\n          next_state = 2'b10; // Transition to C\n        end else begin\n          next_state = 2'b01; // Stay in B\n        end\n      end\n      2'b10: begin // State C\n        if (in) begin\n          next_state = 2'b11; // Transition to D\n        end else begin\n          next_state = 2'b00; // Transition to A\n        end\n      end\n      2'b11: begin // State D\n        if (in) begin\n          next_state = 2'b10; // Transition to C\n        end else begin\n          next_state = 2'b01; // Transition to B\n        end\n      end\n      default: begin\n        next_state = 2'b00; // Default to state A\n      end\n    endcase\n  end\n\n  // Output logic\n  assign out = (state == 2'b11); // Output is high when in state D\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = in;\nendmodule",
+                "pass": "测试失败: 100个样本中有48个不匹配"
+            }
+        ]
+    },
+    {
+        "module_name": "fsm3onehot",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input in,\n  input [3:0] state,\n  output reg [3:0] next_state,\n  output out\n);\n    // State transition logic\n  always @(*) begin\n    case (state)\n      4'b0001: // State A\n        if (in) next_state = 4'b0010; // Transition to B\n        else next_state = 4'b0001; // Stay in A\n      // State B\n      4'b0010:\n        if (in) next_state = 4'b0100; // Transition to C\n        else next_state = 4'b0010; // Stay in B\n      // State C\n      4'b0100:\n        if (in) next_state = 4'b1000; // Transition to D\n        else next_state = 4'b0100; // Stay in C\n      // State D\n      4'b1000:\n        if (in) next_state = 4'b0100; // Transition to C\n        else next_state = 4'b0010; // Transition to B\n      default:\n        next_state = 4'b0001; // Default to state A\n    endcase\n  end\n\n  // Output logic\n  assign out = (state == 4'b1000); // Output is high when in state D\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = in;\nendmodule",
+                "pass": "测试失败: 200个样本中有137个不匹配"
+            }
+        ]
+    },
+    {
+        "module_name": "fsm3s",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input in,\n  input reset,\n  output out\n);\n    // State encoding\n  parameter A = 2'b00;\n  parameter B = 2'b01;\n  parameter C = 2'b10;\n  parameter D = 2'b11;\n\n  // State register\n  reg [1:0] state, next_state;\n\n  // Output register\n  reg out_reg;\n\n  // State transition logic\n  always @ (posedge clk or posedge reset) begin\n    if (reset) begin\n      state <= A;  // Reset to state A\n      out_reg <= 0;\n    end else begin\n      state <= next_state;\n    end\n  end\n\n  // Next state logic\n  always @ (*) begin\n    case (state)\n      A: begin\n        if (in) begin\n          next_state = B;\n        end else begin\n          next_state = A;\n        end\n      end\n      B: begin\n        if (in) begin\n          next_state = C;\n        end else begin\n          next_state = B;\n        end\n      end\n      C: begin\n        if (in) begin\n          next_state = D;\n        end else begin\n          next_state = A;\n        end\n      end\n      D: begin\n        if (in) begin\n          next_state = B;\n        end else begin\n          next_state = C;\n        end\n      end\n      default: next_state = A;\n    endcase\n  end\n\n  // Output logic\n  always @ (*) begin\n    case (state)\n      A: out_reg = 0;\n      B: out_reg = 0;\n      C: out_reg = 0;\n      D: out_reg = 1;\n      default: out_reg = 0;\n    endcase\n  end\n\n  // Output assignment\n  assign out = out_reg;\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = clk;\nendmodule",
+                "pass": "测试失败: 230个样本中有48个不匹配"
+            }
+        ]
+    },
+    {
+        "module_name": "fsm_hdlc",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input reset,\n  input in,\n  output disc,\n  output flag,\n  output err\n);\n    \n  reg [2:0] state;\n  reg [2:0] next_state;\n  reg [2:0] count;\n\n  // State encoding\n  localparam IDLE = 3'b000;\n  localparam FIVE_ONES = 3'b001;\n  localparam SIX_ONES = 3'b010;\n  localparam SEVEN_ONES = 3'b011;\n\n  // Output assignments\n  assign disc = (state == FIVE_ONES);\n  assign flag = (state == SIX_ONES);\n  assign err = (state == SEVEN_ONES);\n\n  // State transition and output logic\n  always @(posedge clk) begin\n    if (reset) begin\n      state <= IDLE;\n      count <= 3'b000;\n    end else begin\n      state <= next_state;\n      count <= (state == IDLE) ? 3'b000 : count + 1;\n    end\n  end\n\n  // Next state logic\n  always @(*) begin\n    case (state)\n      IDLE: begin\n        if (in) begin\n          next_state = FIVE_ONES;\n        end else begin\n          next_state = IDLE;\n        end\n      end\n      FIVE_ONES: begin\n        if (in) begin\n          if (count == 3'b000) begin\n            next_state = SIX_ONES;\n          end else begin\n            next_state = FIVE_ONES;\n          end\n        end else begin\n          next_state = IDLE;\n        end\n      end\n      SIX_ONES: begin\n        if (in) begin\n          next_state = FIVE_ONES;\n        end else begin\n          next_state = IDLE;\n        end\n      end\n      SEVEN_ONES: begin\n        if (in) begin\n          next_state = SEVEN_ONES;\n        end else begin\n          next_state = IDLE;\n        end\n      end\n      default: next_state = IDLE;\n    endcase\n  end\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*)",
+                "pass": "编译失败: testbench.v:1: error: `timescale directive can not be inside a module definition.\ntestbench.v:6: syntax error\ntestbench.v:9: error: malformed statement"
+            }
+        ]
+    },
+    {
+        "module_name": "fsm_onehot",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input in,\n  input [9:0] state,\n  output [9:0] next_state,\n  output out1,\n  output out2\n);\n    \n  // State encoding\n  localparam S0 = 10'b0000000001;\n  localparam S1 = 10'b0000000010;\n  localparam S2 = 10'b0000000100;\n  localparam S3 = 10'b0000001000;\n  localparam S4 = 10'b0000010000;\n  localparam S5 = 10'b0000100000;\n  localparam S6 = 10'b0001000000;\n  localparam S7 = 10'b0010000000;\n  localparam S8 = 10'b0100000000;\n  localparam S9 = 10'b1000000000;\n\n  // Output logic\n  assign out1 = (state[0] || state[1] || state[2] || state[3] || state[4] || state[5] || state[6] || state[7] || state[8] || state[9]) ? 1'b1 : 1'b0;\n  assign out2 = (state[0] || state[1] || state[2] || state[3] || state[4] || state[5] || state[6] || state[7] || state[8] || state[9]) ? 1'b0 : 1'b1;\n\n  // Next state logic\n  assign next_state[0] = (state[0] && in) ? S0 : (state[0] && !in) ? S1 : 1'b0;\n  assign next_state[1] = (state[1] && in) ? S0 : (state[1] && !in) ? S2 : 1'b0;\n  assign next_state[2] = (state[2] && in) ? S0 : (state[2] && !in) ? S3 : 1'b0;\n  assign",
+                "pass": "编译失败: testbench.v:1: error: `timescale directive can not be inside a module definition.\ntestbench.v:6: syntax error\ntemp.v:29: error: syntax error in continuous assignment"
+            }
+        ]
+    },
+    {
+        "module_name": "fsm_ps2",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input [7:0] in,\n  input reset,\n  output done\n);\n    reg [1:0] state;\n  reg [1:0] count;\n\n  // State encoding\n  localparam IDLE = 2'b00,\n             WAIT = 2'b01,\n             DONE = 2'b10;\n\n  // State transition and output logic\n  always @(posedge clk) begin\n    if (reset) begin\n      state <= IDLE;\n      count <= 2'b00;\n    end else begin\n      case (state)\n        IDLE: begin\n          if (in[3]) begin\n            state <= WAIT;\n            count <= 2'b00;\n          end\n        end\n        WAIT: begin\n          if (in[3]) begin\n            count <= count + 1;\n            if (count == 2'b10) begin\n              state <= DONE;\n            end\n          end else begin\n            state <= IDLE;\n            count <= 2'b00;\n          end\n        end\n        DONE: begin\n          state <= IDLE;\n          count <= 2'b00;\n        end\n      endcase\n    end\n  end\n\n  // Output signal\n  assign done = (state == DONE);\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = clk;\nendmodule",
+                "pass": "测试失败: 400个样本中有92个不匹配"
+            }
+        ]
+    },
+    {
+        "module_name": "fsm_ps2data",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input [7:0] in,\n  input reset,\n  output [23:0] out_bytes,\n  output done\n);\n    \n  reg [2:0] state;\n  reg [2:0] next_state;\n  reg [23:0] out_bytes_reg;\n  reg done_reg;\n\n  // State encoding\n  localparam IDLE = 3'b000,\n             WAIT = 3'b001,\n             RECEIVE = 3'b010,\n             DONE = 3'b011;\n\n  // State transition and output logic\n  always @(posedge clk or posedge reset) begin\n    if (reset) begin\n      state <= IDLE;\n      out_bytes_reg <= 24'b0;\n      done_reg <= 1'b0;\n    end else begin\n      state <= next_state;\n      out_bytes_reg <= out_bytes_reg;\n      done_reg <= done_reg;\n    end\n  end\n\n  // State machine logic\n  always @(*) begin\n    case (state)\n      IDLE: begin\n        if (in[3]) begin\n          next_state = WAIT;\n          out_bytes_reg = {in, 16'b0};\n          done_reg = 1'b0;\n        end else begin\n          next_state = IDLE;\n          out_bytes_reg = 24'b0;\n          done_reg = 1'b0;\n        end\n      end\n      WAIT: begin\n        if (in[3]) begin\n          next_state = RECEIVE;\n          out_bytes_reg = {in, out_bytes_reg[15:0]};\n          done_reg = 1'b0;\n        end else begin\n          next_state = WAIT;\n          out_bytes_reg = out_bytes_reg;\n          done_reg = 1'b0;\n        end\n      end\n      RECEIVE: begin\n        if (in[3]) begin\n          next_state = RECEIVE;\n          out_bytes_reg = {in, out_bytes_reg[15:0]};\n          done_reg = 1'b0;\n        end else begin\n          next_state = DONE;\n          out_",
+                "pass": "编译失败: testbench.v:1: error: `timescale directive can not be inside a module definition.\ntestbench.v:6: syntax error\ntestbench.v:10: error: malformed statement\ntestbench.v:12: syntax error\ntestbench.v:14: Syntax in assignment statement l-value.\ntestbench.v:34: syntax error\ntestbench.v:43: error: malformed statement\ntestbench.v:39: error: Incomprehensible case expression.\ntestbench.v:45: syntax error\ntestbench.v:46: error: malformed statement\ntestbench.v:46: error: Incomprehensible case expression.\ntestbench.v:47: syntax error\ntestbench.v:47: error: malformed statement\ntestbench.v:47: error: Incomprehensible case expression.\ntestbench.v:49: syntax error\ntestbench.v:53: error: Incomprehensible case expression."
+            }
+        ]
+    },
+    {
+        "module_name": "fsm_serial",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input in,\n  input reset,\n  output done\n);\n    \n  reg [3:0] state;\n  reg [7:0] data;\n  reg [2:0] bit_count;\n  reg [1:0] stop_count;\n  reg [1:0] start_count;\n  reg [1:0] stop_bit_count;\n  reg [1:0] start_bit_count;\n  reg [1:0] data_bit_count;\n  reg [1:0] idle_count;\n  reg [1:0] idle_bit_count;\n  reg [1:0] idle_start_count;\n  reg [1:0] idle_stop_count;\n  reg [1:0] idle_data_count;\n  reg [1:0] idle_start_bit_count;\n  reg [1:0] idle_stop_bit_count;\n  reg [1:0] idle_data_bit_count;\n  reg [1:0] idle_start_stop_count;\n  reg [1:0] idle_start_data_count;\n  reg [1:0] idle_stop_data_count;\n  reg [1:0] idle_start_stop_data_count;\n  reg [1:0] idle_start_stop_data_bit_count;\n  reg [1:0] idle_start_stop_data_start_count;\n  reg [1:0] idle_start_stop_data_stop_count;\n  reg [1:0] idle_start_stop_data_start_stop_count;\n  reg [1:0] idle_start_stop_data_start_stop_data_count;\n  reg [1:0] idle_start_stop_data_start_stop_data_start_count;\n  reg [1:0] idle_start_stop_data_start_stop_data_stop_count;\n  reg [1:0] idle_start_stop_data_start_stop_data_start_stop_count;\n  reg [1:0] idle_start_stop_data_start_stop_data_start_stop_data_count;\n  reg [1:0] idle_start_stop_data_",
+                "pass": "编译失败: testbench.v:1: error: `timescale directive can not be inside a module definition.\ntestbench.v:6: syntax error\ntestbench.v:10: error: invalid module item."
+            }
+        ]
+    },
+    {
+        "module_name": "fsm_serialdata",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input in,\n  input reset,\n  output [7:0] out_byte,\n  output done\n);\n    reg [7:0] out_byte_reg;\n  reg done_reg;\n  reg [2:0] state;\n  reg [3:0] bit_count;\n\n  // State definitions\n  localparam IDLE = 3'b000, START = 3'b001, DATA = 3'b010, STOP = 3'b011;\n\n  // State machine\n  always @(posedge clk) begin\n    if (reset) begin\n      state <= IDLE;\n      out_byte_reg <= 8'b0;\n      done_reg <= 1'b0;\n      bit_count <= 4'b0;\n    end else begin\n      case (state)\n        IDLE: begin\n          if (in == 1'b0) begin // Start bit detected\n            state <= START;\n            bit_count <= 4'b0;\n          end\n        end\n        START: begin\n          if (bit_count == 4'b0000) begin // Wait for 8 data bits\n            state <= DATA;\n          end\n        end\n        DATA: begin\n          out_byte_reg[bit_count] <= in; // Capture data bits\n          bit_count <= bit_count + 1;\n          if (bit_count == 4'b1000) begin // 8 bits received\n            state <= STOP;\n          end\n        end\n        STOP: begin\n          if (in == 1'b1) begin // Stop bit detected\n            done_reg <= 1'b1;\n            state <= IDLE;\n          end else begin\n            state <= STOP; // Wait for stop bit\n          end\n        end\n      endcase\n    end\n  end\n\n  assign out_byte = out_byte_reg;\n  assign done = done_reg;\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = clk;\nendmodule",
+                "pass": "测试失败: 905个样本中有600个不匹配"
+            }
+        ]
+    },
+    {
+        "module_name": "gates",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input a,\n  input b,\n  output out_and,\n  output out_or,\n  output out_xor,\n  output out_nand,\n  output out_nor,\n  output out_xnor,\n  output out_anotb\n);\n    // Combinational logic for the outputs\n  assign out_and = a & b;          // AND gate\n  assign out_or = a | b;           // OR gate\n  assign out_xor = a ^ b;          // XOR gate\n  assign out_nand = ~(a & b);      // NAND gate\n  assign out_nor = ~(a | b);       // NOR gate\n  assign out_xnor = ~(a ^ b);      // XNOR gate\n  assign out_anotb = a & ~b;       // AND-NOT gate\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = a;\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "gates100",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input [99:0] in,\n  output out_and,\n  output out_or,\n  output out_xor\n);\n    // Implementing the AND, OR, and XOR gates\n  assign out_and = &in;  // AND gate\n  assign out_or = |in;   // OR gate\n  assign out_xor = ^in;  // XOR gate\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = in;\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "gates4",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input [3:0] in,\n  output out_and,\n  output out_or,\n  output out_xor\n);\n    // Combinational logic for AND, OR, and XOR operations\n  assign out_and = &in;  // AND operation\n  assign out_or  = |in;   // OR operation\n  assign out_xor = ^in;   // XOR operation\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = in;\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "gatesv",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input  [3:0] in,\n  output [3:0] out_both,\n  output [3:0] out_any,\n  output [3:0] out_different\n);\n    // Assign out_both: each bit indicates if both the corresponding input bit and its neighbour to the left are '1'\n  assign out_both = in & {1'b0, in};\n\n  // Assign out_any: each bit indicates if any of the corresponding input bit and its neighbour to the right are '1'\n  assign out_any = in | {in[3], 1'b0};\n\n  // Assign out_different: each bit indicates if the corresponding input bit is different from its neighbour to the left\n  assign out_different = in ^ {1'b0, in};\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = in;\nendmodule",
+                "pass": "测试失败: 213个样本中有195个不匹配"
+            }
+        ]
+    },
+    {
+        "module_name": "gatesv100",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input  [99:0] in,\n  output [99:0] out_both,\n  output [99:0] out_any,\n  output [99:0] out_different\n);\n    // Assign out_both: each bit is 1 if both the current bit and its left neighbor are 1\n  assign out_both = in & {in[99], in};\n\n  // Assign out_any: each bit is 1 if either the current bit or its right neighbor is 1\n  assign out_any = in | {in[0], in[1:99]};\n\n  // Assign out_different: each bit is 1 if the current bit is different from its left neighbor\n  assign out_different = in ^ {in[99], in};\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = in;\nendmodule",
+                "pass": "编译失败: temp.v:11: error: part select in[1:99] is out of order.\n1 error(s) during elaboration."
+            }
+        ]
+    },
+    {
+        "module_name": "gshare",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input areset,\n\n  input predict_valid,\n  input [6:0] predict_pc,\n  output predict_taken,\n  output [6:0] predict_history,\n\n  input train_valid,\n  input train_taken,\n  input train_mispredicted,\n  input [6:0] train_history,\n  input [6:0] train_pc\n);\n    reg [6:0] history;\n  reg [127:0] pht;\n  reg [6:0] pht_index;\n\n  // Calculate the PHT index using XOR\n  always @(*) begin\n    pht_index = predict_pc ^ history;\n  end\n\n  // Predict the taken branch\n  always @(*) begin\n    predict_taken = pht[pht_index][1];\n    predict_history = history;\n  end\n\n  // Update history and PHT on clock edge\n  always @(posedge clk or posedge areset) begin\n    if (areset) begin\n      history <= 7'b0;\n      pht <= 128'b0;\n    end else begin\n      if (predict_valid) begin\n        history <= predict_history;\n      end\n      if (train_valid) begin\n        if (train_mispredicted) begin\n          history <= train_history;\n        end\n        if (train_taken) begin\n          pht[pht_index] <= pht[pht_index] + 1;\n        end else begin\n          pht[pht_index] <= pht[pht_index] - 1;\n        end\n      end\n    end\n  end\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = clk;\nendmodule",
+                "pass": "编译失败: temp.v:27: error: predict_taken is not a valid l-value in tb.top_module1.\ntemp.v:7:      : predict_taken is declared here as wire.\ntemp.v:28: error: predict_history is not a valid l-value in tb.top_module1.\ntemp.v:8:      : predict_history is declared here as wire.\ntemp.v:26: warning: @* found no sensitivities so it will never trigger.\n2 error(s) during elaboration."
+            }
+        ]
+    },
+    {
+        "module_name": "hadd",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input a,\n  input b,\n  output sum,\n  output cout\n);\n    // Internal wire to hold the sum of a and b\n  wire sum_wire;\n  // Internal wire to hold the carry-out of a and b\n  wire cout_wire;\n\n  // Half adder logic: sum is a XOR b, cout is a AND b\n  assign sum_wire = a ^ b;\n  assign cout_wire = a & b;\n\n  // Assign the outputs\n  assign sum = sum_wire;\n  assign cout = cout_wire;\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = a;\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "history_shift",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input areset,\n  input predict_valid,\n  input predict_taken,\n  output logic [31:0] predict_history,\n\n  input train_mispredicted,\n  input train_taken,\n  input [31:0] train_history\n);\n    // 32-bit global history shift register\n  reg [31:0] history;\n\n  always @(posedge clk or posedge areset) begin\n    if (areset) begin\n      history <= 0;  // Reset history to zero\n    end else begin\n      // Shift in predict_taken if prediction is valid\n      if (predict_valid) begin\n        history <= {history[31:1], predict_taken};\n      end\n      // Load history with train_history if misprediction occurs\n      if (train_mispredicted) begin\n        history <= {train_history, train_taken};\n      end\n    end\n  end\n\n  assign predict_history = history;  // Output the current history\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = clk;\nendmodule",
+                "pass": "测试失败: 2055个样本中有1903个不匹配"
+            }
+        ]
+    },
+    {
+        "module_name": "kmap1",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input a,\n  input b,\n  input c,\n  output out\n);\n    // Intermediate wires to hold the results of AND operations\n  wire ab, ac, bc;\n\n  // AND gates for each combination of inputs\n  and and0 (ab, a, b);\n  and and1 (ac, a, c);\n  and and2 (bc, b, c);\n\n  // OR gate to combine the results of the AND gates\n  or or0 (out, ab, ac, bc);\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = a;\nendmodule",
+                "pass": "测试失败: 219个样本中有79个不匹配"
+            }
+        ]
+    },
+    {
+        "module_name": "kmap2",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input a,\n  input b,\n  input c,\n  input d,\n  output out\n);\n    // Intermediate wires to hold the results of the AND operations\n  wire ab_and_cd00, ab_and_cd01, ab_and_cd11, ab_and_cd10;\n  wire not_a, not_b, not_c, not_d;\n\n  // Generate the AND operations for each combination of inputs\n  assign ab_and_cd00 = a & b & c & d;\n  assign ab_and_cd01 = a & b & c & ~d;\n  assign ab_and_cd11 = a & b & ~c & d;\n  assign ab_and_cd10 = a & b & ~c & ~d;\n\n  // Generate the final output using the AND results\n  assign out = ab_and_cd00 | ab_and_cd01 | ab_and_cd11 | ab_and_cd10;\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = a;\nendmodule",
+                "pass": "测试失败: 232个样本中有166个不匹配"
+            }
+        ]
+    },
+    {
+        "module_name": "kmap3",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input a,\n  input b,\n  input c,\n  input d,\n  output reg out\n);\n    always @(*) begin\n    case ({a, b, c})\n      3'b000: out = d;  // ab = 00\n      3'b001: out = 0;  // ab = 01\n      3'b010: out = 1;  // ab = 10\n      3'b011: out = 1;  // ab = 11\n      3'b100: out = 0;  // ab = 00\n      3'b101: out = d;  // ab = 01\n      3'b110: out = 1;  // ab = 10\n      3'b111: out = 1;  // ab = 11\n      default: out = 1'bx; // default case\n    endcase\n  end\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = a;\nendmodule",
+                "pass": "测试失败: 232个样本中有120个不匹配"
+            }
+        ]
+    },
+    {
+        "module_name": "kmap4",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input a,\n  input b,\n  input c,\n  input d,\n  output reg out\n);\n    always @(*) begin\n    case ({a, b, c, d})\n      4'b0000: out = 0;\n      4'b0001: out = 1;\n      4'b0011: out = 0;\n      4'b0010: out = 1;\n      4'b0100: out = 1;\n      4'b0101: out = 0;\n      4'b0111: out = 1;\n      4'b0110: out = 0;\n      4'b1000: out = 0;\n      4'b1001: out = 1;\n      4'b1011: out = 0;\n      4'b1010: out = 1;\n      4'b1100: out = 1;\n      4'b1101: out = 0;\n      4'b1111: out = 0;\n      4'b1110: out = 1;\n      default: out = 1'bx; // Default case to avoid latches\n    endcase\n  end\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = a;\nendmodule",
+                "pass": "测试失败: 232个样本中有91个不匹配"
+            }
+        ]
+    },
+    {
+        "module_name": "lemmings1",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input areset,\n  input bump_left,\n  input bump_right,\n  output walk_left,\n  output walk_right\n);\n    // State encoding\n  parameter LEFT = 1'b0;\n  parameter RIGHT = 1'b1;\n\n  // State register\n  reg [0:0] state_reg;\n  reg [0:0] state_next;\n\n  // Output signals\n  reg walk_left_reg;\n  reg walk_right_reg;\n\n  // State transition and output logic\n  always @(posedge clk or posedge areset) begin\n    if (areset) begin\n      state_reg <= LEFT;  // Reset to walk left\n      walk_left_reg <= 1'b1;\n      walk_right_reg <= 1'b0;\n    end else begin\n      state_reg <= state_next;\n      walk_left_reg <= (state_reg == LEFT);\n      walk_right_reg <= (state_reg == RIGHT);\n    end\n  end\n\n  // Next state logic\n  always @(*) begin\n    case (state_reg)\n      LEFT: begin\n        if (bump_left) begin\n          state_next = RIGHT;\n        end else if (bump_right) begin\n          state_next = LEFT;\n        end else begin\n          state_next = LEFT;\n        end\n      end\n      RIGHT: begin\n        if (bump_right) begin\n          state_next = LEFT;\n        end else if (bump_left) begin\n          state_next = RIGHT;\n        end else begin\n          state_next = RIGHT;\n        end\n      end\n      default: state_next = LEFT;\n    endcase\n  end\n\n  // Output assignments\n  assign walk_left = walk_left_reg;\n  assign walk_right = walk_right_reg;\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = clk;\nendmodule",
+                "pass": "测试失败: 229个样本中有54个不匹配"
+            }
+        ]
+    },
+    {
+        "module_name": "lemmings2",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input areset,\n  input bump_left,\n  input bump_right,\n  input ground,\n  output walk_left,\n  output walk_right,\n  output aaah\n);\n    // State encoding\n  parameter LEFT = 1'b0;\n  parameter RIGHT = 1'b1;\n\n  // State register\n  reg [1:0] state, next_state;\n\n  // Output signals\n  assign walk_left = (state == LEFT);\n  assign walk_right = (state == RIGHT);\n  assign aaah = (ground == 0);\n\n  // State transition logic\n  always @(*) begin\n    case (state)\n      LEFT: begin\n        if (bump_left) next_state = RIGHT;\n        else if (bump_right) next_state = LEFT;\n        else next_state = LEFT;\n      end\n      RIGHT: begin\n        if (bump_right) next_state = LEFT;\n        else if (bump_left) next_state = RIGHT;\n        else next_state = RIGHT;\n      end\n      default: next_state = LEFT; // Default to walk left\n    endcase\n  end\n\n  // State update on clock edge\n  always @(posedge clk or posedge areset) begin\n    if (areset) begin\n      state <= LEFT; // Reset to walk left\n    end else begin\n      state <= next_state;\n    end\n  end\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = clk;\nendmodule",
+                "pass": "测试失败: 441个样本中有93个不匹配"
+            }
+        ]
+    },
+    {
+        "module_name": "lemmings3",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input areset,\n  input bump_left,\n  input bump_right,\n  input ground,\n  input dig,\n  output walk_left,\n  output walk_right,\n  output aaah,\n  output digging\n);\n    \n  // State encoding\n  parameter WALK_LEFT = 2'b00;\n  parameter WALK_RIGHT = 2'b01;\n  parameter FALL = 2'b10;\n  parameter DIG = 2'b11;\n\n  // State register\n  reg [1:0] state, next_state;\n\n  // Output signals\n  assign walk_left = (state == WALK_LEFT);\n  assign walk_right = (state == WALK_RIGHT);\n  assign aaah = (state == FALL);\n  assign digging = (state == DIG);\n\n  // State transition logic\n  always @(*) begin\n    case (state)\n      WALK_LEFT: begin\n        if (bump_left) next_state = WALK_RIGHT;\n        else if (bump_right) next_state = WALK_LEFT;\n        else if (dig) next_state = DIG;\n        else if (!ground) next_state = FALL;\n        else next_state = WALK_LEFT;\n      end\n      WALK_RIGHT: begin\n        if (bump_right) next_state = WALK_LEFT;\n        else if (bump_left) next_state = WALK_RIGHT;\n        else if (dig) next_state = DIG;\n        else if (!ground) next_state = FALL;\n        else next_state = WALK_RIGHT;\n      end\n      FALL: begin\n        if (ground) next_state = WALK_LEFT;\n        else next_state = FALL;\n      end\n      DIG: begin\n        if (!ground) next_state = FALL;\n        else if (bump_left || bump_right) next_state = WALK_LEFT;\n        else next_state = DIG;\n      end\n      default: next_state = WALK_LEFT;\n    endcase\n  end\n\n  // State register update\n  always @(posedge clk or posedge areset) begin\n    if (areset) state <= WALK_LEFT;\n    else state <= next_state;\n  end\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_",
+                "pass": "编译失败: testbench.v:1: error: `timescale directive can not be inside a module definition.\ntestbench.v:6: syntax error\ntestbench.v:16: error: malformed statement"
+            }
+        ]
+    },
+    {
+        "module_name": "lemmings4",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input areset,\n  input bump_left,\n  input bump_right,\n  input ground,\n  input dig,\n  output walk_left,\n  output walk_right,\n  output aaah,\n  output digging\n);\n    \n  // State encoding\n  parameter IDLE = 2'b00;\n  parameter WALK_LEFT = 2'b01;\n  parameter WALK_RIGHT = 2'b10;\n  parameter SPLAT = 2'b11;\n\n  reg [1:0] state, next_state;\n  reg [4:0] fall_count;\n  reg splat;\n\n  // State transition and output logic\n  always @(posedge clk or posedge areset) begin\n    if (areset) begin\n      state <= IDLE;\n      fall_count <= 0;\n      splat <= 0;\n    end else begin\n      state <= next_state;\n      if (splat) begin\n        fall_count <= 0;\n      end else if (ground) begin\n        fall_count <= 0;\n      end else begin\n        fall_count <= fall_count + 1;\n      end\n    end\n  end\n\n  // Next state logic\n  always @(*) begin\n    case (state)\n      IDLE: begin\n        if (bump_left) begin\n          next_state = WALK_RIGHT;\n        end else if (bump_right) begin\n          next_state = WALK_LEFT;\n        end else begin\n          next_state = IDLE;\n        end\n      end\n      WALK_LEFT: begin\n        if (bump_left) begin\n          next_state = WALK_RIGHT;\n        end else if (bump_right) begin\n          next_state = WALK_LEFT;\n        end else if (dig) begin\n          next_state = DIGGING;\n        end else if (fall_count >= 20) begin\n          next_state = SPLAT;\n        end else begin\n          next_state = WALK_LEFT;\n        end\n      end\n      WALK_RIGHT: begin\n        if (bump_left) begin\n          next_state = WALK_RIGHT;\n        end else if (bump_right) begin\n          next_state = WALK_LEFT;\n        end else if (dig) begin\n          next_state = DIGGING;\n        end else if (fall_count >= 20",
+                "pass": "编译失败: testbench.v:1: error: `timescale directive can not be inside a module definition.\ntestbench.v:6: syntax error\ntemp.v:74: error: Malformed conditional expression.\ntestbench.v:18: error: malformed statement\ntestbench.v:21: syntax error\ntestbench.v:21: error: malformed statement\ntestbench.v:22: syntax error\ntestbench.v:22: error: malformed statement\ntestbench.v:41: syntax error\ntestbench.v:48: error: malformed statement\ntestbench.v:49: syntax error\ntestbench.v:51: error: malformed statement\ntestbench.v:53: syntax error\ntestbench.v:58: Syntax in assignment statement l-value.\ntestbench.v:161: syntax error\ntestbench.v:178: error: malformed statement\ntestbench.v:178: error: Incomprehensible case expression.\ntestbench.v:179: syntax error\ntestbench.v:179: error: malformed statement\ntestbench.v:179: error: Incomprehensible case expression.\ntestbench.v:181: syntax error\ntestbench.v:181: error: malformed statement\ntestbench.v:181: error: Incomprehensible case expression.\ntestbench.v:183: syntax error\ntestbench.v:185: error: Incomprehensible case expression."
+            }
+        ]
+    },
+    {
+        "module_name": "lfsr32",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input reset,\n  output reg [31:0] q\n);\n    // LFSR state register\n  reg [31:0] lfsr;\n\n  // LFSR taps\n  parameter TAP1 = 32;\n  parameter TAP2 = 22;\n  parameter TAP3 = 2;\n  parameter TAP4 = 1;\n\n  // LFSR initialization\n  always @(posedge clk) begin\n    if (reset) begin\n      lfsr <= 32'h1;  // Reset LFSR to 1\n    end else begin\n      // Shift the LFSR to the right\n      lfsr <= {lfsr[31:1], lfsr[0] ^ lfsr[TAP1] ^ lfsr[TAP2] ^ lfsr[TAP3] ^ lfsr[TAP4]};\n    end\n  end\n\n  // Output the LFSR value\n  always @(posedge clk) begin\n    q <= lfsr;\n  end\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = clk;\nendmodule",
+                "pass": "测试失败: 200000个样本中有199965个不匹配"
+            }
+        ]
+    },
+    {
+        "module_name": "lfsr5",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input reset,\n  output reg [4:0] q\n);\n    reg [4:0] lfsr;\n\n  always @(posedge clk) begin\n    if (reset) begin\n      lfsr <= 5'b00001; // Reset LFSR to 1\n    end else begin\n      lfsr <= {lfsr[3:0], lfsr[4] ^ lfsr[0]}; // Shift and XOR taps\n    end\n  end\n\n  assign q = lfsr; // Output the LFSR value\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = clk;\nendmodule",
+                "pass": "测试失败: 4443个样本中有4276个不匹配"
+            }
+        ]
+    },
+    {
+        "module_name": "m2014_q3",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input [3:0] x,\n  output logic f\n);\n    // Always block to implement the function f based on the Karnaugh map\n  always @(*) begin\n    case ({x[3], x[2], x[1], x[0]})\n      4'b0000, 4'b0001, 4'b0011, 4'b0010: f = 1'b0; // x[3]x[2] = 00\n      4'b0100, 4'b0101, 4'b0111, 4'b0110: f = 1'b1; // x[3]x[2] = 01\n      4'b1100, 4'b1101, 4'b1111, 4'b1110: f = 1'b1; // x[3]x[2] = 11\n      4'b1000, 4'b1001, 4'b1011, 4'b1010: f = 1'b0; // x[3]x[2] = 10\n      default: f = 1'bx; // Don't care\n    endcase\n  end\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = x;\nendmodule",
+                "pass": "测试失败: 100个样本中有9个不匹配"
+            }
+        ]
+    },
+    {
+        "module_name": "m2014_q4a",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input d,\n  input ena,\n  output logic q\n);\n    // D latch implementation using an always block\n  always @(posedge ena) begin\n    q <= d;\n  end\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = d;\nendmodule",
+                "pass": "测试失败: 100个样本中有40个不匹配"
+            }
+        ]
+    },
+    {
+        "module_name": "m2014_q4b",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input d,\n  input ar,\n  output logic q\n);\n    // Asynchronous reset D flip-flop\n  always @(posedge clk or posedge ar) begin\n    if (ar) begin\n      q <= 1'b0;  // Reset output to 0\n    end else begin\n      q <= d;     // Capture input d on clock edge\n    end\n  end\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = clk;\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "m2014_q4c",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input d,\n  input r,\n  output logic q\n);\n    // Synchronous reset D flip-flop\n  always @(posedge clk) begin\n    if (r) begin\n      q <= 0;  // Reset output to 0\n    end else begin\n      q <= d;  // Capture input d on clock edge\n    end\n  end\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = clk;\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "m2014_q4d",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input in,\n  output logic out\n);\n    reg d;\n\n  // D flip-flop with positive edge triggered clock\n  always @(posedge clk) begin\n    d <= in ^ out;\n  end\n\n  // Output of the flip-flop\n  assign out = d;\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = clk;\nendmodule",
+                "pass": "测试失败: 100个样本中有1个不匹配"
+            }
+        ]
+    },
+    {
+        "module_name": "m2014_q4e",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input in1,\n  input in2,\n  output logic out\n);\n    // Implement a 2-input NOR gate\n  always @(*) begin\n    out = ~(in1 | in2);\n  end\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = in1;\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "m2014_q4f",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input in1,\n  input in2,\n  output logic out\n);\n    // The AND gate with in2 having a bubble (in2 is ignored)\n  always @(*) begin\n    out = in1 & 1'b1; // AND with 1 to ignore in2\n  end\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = in1;\nendmodule",
+                "pass": "测试失败: 100个样本中有22个不匹配"
+            }
+        ]
+    },
+    {
+        "module_name": "m2014_q4g",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input in1,\n  input in2,\n  input in3,\n  output logic out\n);\n    // Intermediate wire for XNOR output\n  wire xnor_out;\n\n  // Implementing the XNOR gate\n  assign xnor_out = ~(in1 ^ in2);\n\n  // Implementing the XOR gate\n  assign out = xnor_out ^ in3;\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = in1;\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "m2014_q4h",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input in,\n  output out\n);\n    // Assign the input to the output\n  assign out = in;\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = in;\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "m2014_q4i",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  output out\n);\n    // Drive output to logic low (0)\n  assign out = 1'b0;\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = in;\nendmodule",
+                "pass": "编译失败: temp.v:8: error: Unable to bind wire/reg/memory `in' in `tb.top_module1'\n1 error(s) during elaboration."
+            }
+        ]
+    },
+    {
+        "module_name": "m2014_q4j",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input [3:0] x,\n  input [3:0] y,\n  output [4:0] sum\n);\n    wire [3:0] carry;\n  wire [3:0] sum_temp;\n\n  // Instantiate 4 full adders for 4-bit addition\n  FullAdder fa0 (\n    .a(x[0]),\n    .b(y[0]),\n    .c(1'b0),\n    .sum(sum_temp[0]),\n    .carry(carry[0])\n  );\n\n  FullAdder fa1 (\n    .a(x[1]),\n    .b(y[1]),\n    .c(carry[0]),\n    .sum(sum_temp[1]),\n    .carry(carry[1])\n  );\n\n  FullAdder fa2 (\n    .a(x[2]),\n    .b(y[2]),\n    .c(carry[1]),\n    .sum(sum_temp[2]),\n    .carry(carry[2])\n  );\n\n  FullAdder fa3 (\n    .a(x[3]),\n    .b(y[3]),\n    .c(carry[2]),\n    .sum(sum_temp[3]),\n    .carry(carry[3])\n  );\n\n  // Assign the sum output, including the overflow bit\n  assign sum = {carry[3], sum_temp};\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = x;\nendmodule",
+                "pass": "编译失败: temp.v:10: error: Unknown module type: FullAdder\ntemp.v:18: error: Unknown module type: FullAdder\ntemp.v:26: error: Unknown module type: FullAdder\ntemp.v:34: error: Unknown module type: FullAdder\n5 error(s) during elaboration.\n*** These modules were missing:\n        FullAdder referenced 4 times.\n***"
+            }
+        ]
+    },
+    {
+        "module_name": "m2014_q4k",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input resetn,\n  input in,\n  output out\n);\n    reg [3:0] shift_reg;\n\n  always @(posedge clk) begin\n    if (!resetn) begin\n      shift_reg <= 4'b0; // Reset the shift register to 0\n    end else begin\n      shift_reg <= {shift_reg[2:0], in}; // Shift left and insert 'in' at the LSB\n    end\n  end\n\n  assign out = shift_reg[3]; // Output the MSB of the shift register\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = clk;\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "m2014_q6",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input reset,\n  input w,\n  output z\n);\n    reg [2:0] state, next_state;\n\n  // State encoding\n  localparam A = 3'b000, B = 3'b001, C = 3'b010, D = 3'b011, E = 3'b100, F = 3'b101;\n\n  // State transition logic\n  always @(posedge clk or posedge reset) begin\n    if (reset) begin\n      state <= A; // Reset to state A\n    end else begin\n      state <= next_state;\n    end\n  end\n\n  // Next state logic\n  always @(*) begin\n    case (state)\n      A: next_state = w ? A : B;\n      B: next_state = w ? C : D;\n      C: next_state = w ? E : D;\n      D: next_state = w ? F : A;\n      E: next_state = w ? E : D;\n      F: next_state = w ? C : D;\n      default: next_state = A; // Default case\n    endcase\n  end\n\n  // Output logic\n  assign z = (state == E);\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = clk;\nendmodule",
+                "pass": "测试失败: 200个样本中有53个不匹配"
+            }
+        ]
+    },
+    {
+        "module_name": "m2014_q6b",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input [2:0] y,\n  input w,\n  output reg Y1\n);\n    \n  reg [1:0] state;\n\n  // State encoding\n  parameter A = 2'b00;\n  parameter B = 2'b01;\n  parameter C = 2'b10;\n  parameter D = 2'b11;\n  parameter E = 2'b00;\n  parameter F = 2'b01;\n\n  // State transition logic\n  always @(*) begin\n    case (state)\n      A: state = (y == 3'b000) ? A : (y == 3'b001) ? B : (y == 3'b010) ? A : (y == 3'b011) ? D : (y == 3'b100) ? C : (y == 3'b101) ? D : A;\n      B: state = (y == 3'b000) ? A : (y == 3'b001) ? B : (y == 3'b010) ? C : (y == 3'b011) ? D : (y == 3'b100) ? E : (y == 3'b101) ? D : A;\n      C: state = (y == 3'b000) ? A : (y == 3'b001) ? B : (y == 3'b010) ? C : (y == 3'b011) ? D : (y == 3'b100) ? E : (y == 3'b101) ? D : A;\n      D: state = (y == 3'b000) ? A : (y == 3'b001) ? B : (y == 3'b010) ? C : (y == 3'b011) ? D : (y == 3'b100) ? E : (y == 3'b101) ? D : A;\n      E: state = (y == 3'b000) ? A : (y == 3'b001) ? B : (y ==",
+                "pass": "编译失败: testbench.v:1: error: `timescale directive can not be inside a module definition.\ntestbench.v:6: syntax error\ntestbench.v:10: error: malformed statement\ntestbench.v:12: syntax error\ntestbench.v:27: error: malformed statement\ntestbench.v:24: error: Incomprehensible case expression.\ntestbench.v:29: syntax error\ntestbench.v:31: error: Incomprehensible case expression."
+            }
+        ]
+    },
+    {
+        "module_name": "m2014_q6c",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input  [5:0] y,\n  input        w,\n  output       Y1,\n  output       Y3\n);\n    \n  // State encoding\n  localparam A = 6'b000001;\n  localparam B = 6'b000010;\n  localparam C = 6'b000100;\n  localparam D = 6'b001000;\n  localparam E = 6'b010000;\n  localparam F = 6'b100000;\n\n  // Next-state signals\n  wire Y2, Y4;\n\n  // Logic equations for Y2 and Y4 based on the state machine\n  assign Y2 = (y == A) ? 1'b0 :\n              (y == B) ? 1'b1 :\n              (y == C) ? 1'b0 :\n              (y == D) ? 1'b1 :\n              (y == E) ? 1'b0 :\n              (y == F) ? 1'b1 : 1'b0;\n\n  assign Y4 = (y == A) ? 1'b0 :\n              (y == B) ? 1'b0 :\n              (y == C) ? 1'b1 :\n              (y == D) ? 1'b0 :\n              (y == E) ? 1'b1 :\n              (y == F) ? 1'b0 : 1'b0;\n\n  // Output signals\n  assign Y1 = (y == A) ? 1'b0 :\n              (y == B) ? 1'b0 :\n              (y == C) ? 1'b0 :\n              (y == D) ? 1'b0 :\n              (y == E) ? 1'b0 :\n              (y == F) ? 1'b0 : 1'b0;\n\n  assign Y3 = (y == A) ? 1'b0 :\n              (y == B) ? 1'b0 :\n              (y == C) ? 1'b0 :\n              (y == D) ? 1'b0 :\n              (y == E) ? 1'b0 :\n              (y == F)",
+                "pass": "编译失败: testbench.v:1: error: `timescale directive can not be inside a module definition.\ntestbench.v:7: syntax error\ntemp.v:42: error: syntax error in continuous assignment"
+            }
+        ]
+    },
+    {
+        "module_name": "mt2015_eq2",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input [1:0] A,\n  input [1:0] B,\n  output z\n);\n    // Assign z to 1 if A is equal to B, otherwise assign z to 0\n  assign z = (A == B) ? 1'b1 : 1'b0;\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = A;\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "mt2015_muxdff",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input L,\n  input q_in,\n  input r_in,\n  output reg Q\n);\n    reg [2:0] q;\n\n  always @(posedge clk) begin\n    if (L) begin\n      q <= {q[1], q[0], r_in}; // Load r_in into the flip-flop\n    end else begin\n      q <= {q[1] ^ q[2], q[0], q[2]}; // Shift operation\n    end\n  end\n\n  assign Q = q[2]; // Output the most significant bit\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = clk;\nendmodule",
+                "pass": "测试失败: 199个样本中有103个不匹配"
+            }
+        ]
+    },
+    {
+        "module_name": "mt2015_q4",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input x,\n  input y,\n  output z\n);\n    wire a1_out, b1_out, a2_out, b2_out;\n\n  // Instantiate the A submodules\n  A a1 (\n    .x(x),\n    .y(y),\n    .z(a1_out)\n  );\n\n  A a2 (\n    .x(x),\n    .y(y),\n    .z(a2_out)\n  );\n\n  // Instantiate the B submodules\n  B b1 (\n    .x(x),\n    .y(y),\n    .z(b1_out)\n  );\n\n  B b2 (\n    .x(x),\n    .y(y),\n    .z(b2_out)\n  );\n\n  // Connect the outputs of the A submodules to an OR gate\n  wire or_out;\n  or or_gate (\n    .a(a1_out),\n    .b(b1_out),\n    .c(or_out)\n  );\n\n  // Connect the outputs of the B submodules to an AND gate\n  wire and_out;\n  and and_gate (\n    .a(a2_out),\n    .b(b2_out),\n    .c(and_out)\n  );\n\n  // Final output is the XOR of the OR and AND results\n  xor xor_gate (\n    .a(or_out),\n    .b(and_out),\n    .c(z)\n  );\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = x;\nendmodule",
+                "pass": "编译失败: temp.v:36: Gates do not have port names.\ntemp.v:44: Gates do not have port names.\ntemp.v:51: Gates do not have port names."
+            }
+        ]
+    },
+    {
+        "module_name": "mt2015_q4a",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input x,\n  input y,\n  output z\n);\n    // Implement the boolean function z = (x^y) & x\n  assign z = (x ^ y) & x;\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = x;\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "mt2015_q4b",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input x,\n  input y,\n  output z\n);\n    // Assign z based on the logic provided in the simulation waveform\n  assign z = (x == 1'b0) ? (y == 1'b0 ? 1'b1 : 1'b0) : (y == 1'b1 ? 1'b1 : 1'b0);\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = x;\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "mux256to1",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input [255:0] in,\n  input [7:0] sel,\n  output  out\n);\n    // Assign the selected bit from the input vector to the output\n  assign out = in[sel];\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = in;\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "mux256to1v",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input [1023:0] in,\n  input [7:0] sel,\n  output [3:0] out\n);\n    // Assign output based on the selected input\n  assign out = in[(sel * 4) +: 4]; // Select 4 bits starting from sel * 4\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = in;\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "mux2to1",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input a,\n  input b,\n  input sel,\n  output out\n);\n    // Implement a 2-to-1 multiplexer using a conditional operator\n  assign out = sel ? b : a;\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = a;\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "mux2to1v",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input [99:0] a,\n  input [99:0] b,\n  input sel,\n  output [99:0] out\n);\n    // 2-1 MUX implementation\n  assign out = sel ? b : a;\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = a;\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "mux9to1v",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input [15:0] a,\n  input [15:0] b,\n  input [15:0] c,\n  input [15:0] d,\n  input [15:0] e,\n  input [15:0] f,\n  input [15:0] g,\n  input [15:0] h,\n  input [15:0] i,\n  input [3:0] sel,\n  output logic [15:0] out\n);\n    always_comb begin\n    case (sel)\n      4'b0000: out = a;\n      4'b0001: out = b;\n      4'b0010: out = c;\n      4'b0011: out = d;\n      4'b0100: out = e;\n      4'b0101: out = f;\n      4'b0110: out = g;\n      4'b0111: out = h;\n      4'b1000: out = i;\n      default: out = 16'b1111111111111111; // Set to all 1's for unused cases\n    endcase\n  end\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = a;\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "norgate",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input a,\n  input b,\n  output out\n);\n    // Implementing a NOR gate using a simple logic\n  assign out = ~(a | b);\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = a;\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "notgate",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input in,\n  output out\n);\n    // Implementing a NOT gate using the input 'in'\n  assign out = ~in;\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = in;\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "popcount255",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input [254:0] in,\n  output reg [7:0] out\n);\n    // Always block to count the number of '1's in the input vector\n  always @(*) begin\n    out = 0; // Initialize output to 0\n    for (int i = 0; i < 255; i++) begin\n      out = out + in[i]; // Increment out for each '1' in the input\n    end\n  end\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = in;\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "popcount3",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input [2:0] in,\n  output [1:0] out\n);\n    // Population count logic: count the number of '1's in the input vector\n  assign out = in[0] + in[1] + in[2];\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = in;\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "reduction",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input [7:0] in,\n  output parity\n);\n    // Compute the parity bit using XOR of all 8 data bits\n  assign parity = ^in;\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = in;\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "review2015_count1k",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input reset,\n  output reg [9:0] q\n);\n    // Counter to count from 0 to 999\n  always @(posedge clk) begin\n    if (reset) begin\n      q <= 10'b0; // Reset counter to 0\n    end else if (q == 10'b1111101000) begin\n      q <= 10'b0; // Reset counter to 0 after reaching 999\n    end else begin\n      q <= q + 1; // Increment counter\n    end\n  end\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = clk;\nendmodule",
+                "pass": "测试失败: 8027个样本中有2298个不匹配"
+            }
+        ]
+    },
+    {
+        "module_name": "review2015_fancytimer",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input wire clk,\n  input wire reset,\n  input wire data,\n  output wire [3:0] count,\n  output reg counting,\n  output reg done,\n  input wire ack\n);\n    \n  reg [3:0] delay;\n  reg [11:0] counter;\n  reg [3:0] current_count;\n  reg [3:0] remaining_time;\n  reg [3:0] state;\n\n  // State definitions\n  localparam IDLE = 4'b0000;\n  localparam WAIT_FOR_START = 4'b0001;\n  localparam WAIT_FOR_DELAY = 4'b0010;\n  localparam COUNTING = 4'b0011;\n  localparam DONE = 4'b0100;\n\n  // State machine\n  always @(posedge clk) begin\n    if (reset) begin\n      state <= IDLE;\n      delay <= 4'b0000;\n      counter <= 12'b000000000000;\n      counting <= 1'b0;\n      done <= 1'b0;\n      current_count <= 4'b0000;\n      remaining_time <= 4'b0000;\n    end else begin\n      case (state)\n        IDLE: begin\n          if (data == 1'b1 && counter == 12'b000000000000) begin\n            state <= WAIT_FOR_START;\n          end\n        end\n        WAIT_FOR_START: begin\n          if (data == 1'b1) begin\n            state <= WAIT_FOR_DELAY;\n          end\n        end\n        WAIT_FOR_DELAY: begin\n          if (counter == 12'b000000000000) begin\n            delay <= {data, delay[3:1]};\n            counter <= 12'b000000000001;\n            state <= COUNTING;\n          end\n        end\n        COUNTING: begin\n          if (counter == 12'b000000000000) begin\n            if (current_count == 4'b0000) begin\n              done <= 1'b1;\n              state <= D",
+                "pass": "编译失败: testbench.v:1: error: `timescale directive can not be inside a module definition.\ntestbench.v:4: error: `default_nettype directives must appear\ntestbench.v:4:      : outside module definitions. The containing\ntestbench.v:4:      : module TopModule starts on line temp.v:1.\ntestbench.v:7: syntax error\ntestbench.v:14: error: malformed statement\ntestbench.v:15: syntax error\ntestbench.v:15: Syntax in assignment statement l-value.\ntestbench.v:16: syntax error\ntestbench.v:16: Syntax in assignment statement l-value.\ntestbench.v:18: syntax error\ntestbench.v:20: Syntax in assignment statement l-value.\ntestbench.v:22: syntax error\ntestbench.v:24: error: malformed statement\ntestbench.v:26: syntax error\ntestbench.v:28: error: malformed statement\ntestbench.v:96: syntax error\ntestbench.v:106: error: malformed statement\ntestbench.v:108: syntax error\ntestbench.v:110: error: malformed statement\ntestbench.v:112: syntax error\ntestbench.v:112: error: malformed statement\ntestbench.v:114: syntax error\ntestbench.v:114: error: malformed statement\ntestbench.v:115: syntax error\ntestbench.v:115: error: malformed statement\ntestbench.v:116: syntax error\ntestbench.v:116: error: malformed statement\ntestbench.v:117: syntax error\ntestbench.v:117: Syntax in assignment statement l-value.\ntestbench.v:119: syntax error\ntestbench.v:121: Syntax in assignment statement l-value.\ntestbench.v:122: syntax error\ntestbench.v:122: Syntax in assignment statement l-value.\ntestbench.v:123: syntax error\ntestbench.v:123: Syntax in assignment statement l-value.\ntestbench.v:124: syntax error\ntestbench.v:124: Syntax in assignment statement l-value.\ntestbench.v:125: syntax error\ntestbench.v:125: Syntax in assignment statement l-value.\ntestbench.v:126: syntax error\ntestbench.v:126: Syntax in assignment statement l-value.\ntestbench.v:127: syntax error\ntestbench.v:127: Syntax in assignment statement l-value.\ntestbench.v:128: syntax error\ntestbench.v:128: Syntax in assignment statement l-value.\ntestbench.v:129: syntax error\ntestbench.v:129: Syntax in assignment statement l-value.\ntestbench.v:130: syntax error\ntestbench.v:130: Syntax in assignment statement l-value.\ntestbench.v:131: syntax error\ntestbench.v:131: Syntax in assignment statement l-value.\ntestbench.v:132: syntax error\ntestbench.v:136: Syntax in assignment statement l-value.\ntestbench.v:137: syntax error\ntestbench.v:137: Syntax in assignment statement l-value.\ntestbench.v:140: syntax error\ntestbench.v:141: Syntax in assignment statement l-value.\ntestbench.v:155: syntax error\ntestbench.v:157: error: malformed statement\ntestbench.v:157: error: Incomprehensible case expression.\ntestbench.v:158: syntax error\ntestbench.v:171: error: malformed statement\ntestbench.v:171: error: Incomprehensible case expression.\ntestbench.v:173: syntax error\ntestbench.v:192: error: malformed statement\ntestbench.v:192: error: Incomprehensible case expression.\ntestbench.v:193: syntax error\ntestbench.v:203: error: malformed statement\ntestbench.v:203: error: Incomprehensible case expression.\ntestbench.v:204: syntax error\ntestbench.v:204: error: malformed statement\ntestbench.v:204: error: Incomprehensible case expression.\ntestbench.v:205: syntax error\nI give up."
+            }
+        ]
+    },
+    {
+        "module_name": "review2015_fsm",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input reset,\n  input data,\n  output reg shift_ena,\n  output reg counting,\n  input done_counting,\n  output reg done,\n  input ack\n);\n    // State encoding\n  parameter IDLE = 2'b00;\n  parameter SHIFT_ENA = 2'b01;\n  parameter WAIT_COUNTING = 2'b10;\n  parameter DONE = 2'b11;\n\n  reg [1:0] state, next_state;\n  reg [3:0] shift_count;\n\n  // State transition and output logic\n  always @(posedge clk or posedge reset) begin\n    if (reset) begin\n      state <= IDLE;\n      shift_ena <= 0;\n      counting <= 0;\n      done <= 0;\n      shift_count <= 0;\n    end else begin\n      state <= next_state;\n    end\n  end\n\n  always @(*) begin\n    // Default values\n    next_state = state;\n    shift_ena = 0;\n    counting = 0;\n    done = 0;\n\n    case (state)\n      IDLE: begin\n        if (data == 1 && shift_count == 0) begin\n          next_state = SHIFT_ENA;\n          shift_ena = 1;\n          shift_count = 4;\n        end\n      end\n      SHIFT_ENA: begin\n        if (shift_count > 0) begin\n          shift_ena = 1;\n          shift_count = shift_count - 1;\n        end else begin\n          next_state = WAIT_COUNTING;\n          counting = 1;\n        end\n      end\n      WAIT_COUNTING: begin\n        if (done_counting) begin\n          next_state = DONE;\n          done = 1;\n        end\n      end\n      DONE: begin\n        if (ack) begin\n          next_state = IDLE;\n          done = 0;\n        end\n      end\n    endcase\n  end\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = clk;\nendmodule",
+                "pass": "编译失败: testbench.v:101: sorry: This cast operation is not yet supported.\ntestbench.v:102: sorry: This cast operation is not yet supported.\ntestbench.v:103: sorry: This cast operation is not yet supported.\ntestbench.v:104: sorry: This cast operation is not yet supported.\ntestbench.v:109: sorry: This cast operation is not yet supported.\ntestbench.v:110: sorry: This cast operation is not yet supported.\ntestbench.v:111: sorry: This cast operation is not yet supported.\n7 error(s) during elaboration."
+            }
+        ]
+    },
+    {
+        "module_name": "review2015_fsmonehot",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input d,\n  input done_counting,\n  input ack,\n  input [9:0] state, // 10-bit one-hot current state\n  output B3_next,\n  output S_next,\n  output S1_next,\n  output Count_next,\n  output Wait_next,\n  output done,\n  output counting,\n  output shift_ena\n);\n    \n  // State encoding\n  localparam S = 10'b0000000001;\n  localparam S1 = 10'b0000000010;\n  localparam S11 = 10'b0000000100;\n  localparam S110 = 10'b0000001000;\n  localparam B0 = 10'b0000010000;\n  localparam B1 = 10'b0000100000;\n  localparam B2 = 10'b0001000000;\n  localparam B3 = 10'b0010000000;\n  localparam Count = 10'b0100000000;\n  localparam Wait = 10'b1000000000;\n\n  // Next-state logic\n  assign B3_next = (state == B3);\n  assign S_next = (state == S);\n  assign S1_next = (state == S1);\n  assign Count_next = (state == Count);\n  assign Wait_next = (state == Wait);\n\n  // Output logic\n  assign done = (state == Wait);\n  assign counting = (state == Count);\n  assign shift_ena = (state == B0 || state == B1 || state == B2 || state == B3);\n\n  // Combinational logic\n  always @(*) begin\n    case (state)\n      S: begin\n        if (d) state = S1;\n      end\n      S1: begin\n        if (d) state = S11;\n      end\n      S11: begin\n        if (d) state = S110;\n      end\n      S110: begin\n        if (d) state = B0;\n      end\n      B0: begin\n        state = B1;\n      end\n      B1: begin\n        state = B2;\n      end\n      B2: begin\n        state = B3;\n     ",
+                "pass": "编译失败: testbench.v:1: error: `timescale directive can not be inside a module definition.\ntestbench.v:6: syntax error\ntestbench.v:11: error: malformed statement\ntestbench.v:13: syntax error\ntestbench.v:14: Syntax in assignment statement l-value.\ntestbench.v:25: syntax error\ntestbench.v:41: error: malformed statement\ntestbench.v:32: error: Incomprehensible case expression.\ntestbench.v:43: syntax error\ntestbench.v:53: error: malformed statement\ntestbench.v:53: error: Incomprehensible case expression.\ntestbench.v:55: syntax error\ntestbench.v:84: error: malformed statement\ntestbench.v:84: error: Incomprehensible case expression.\ntestbench.v:85: syntax error\ntestbench.v:95: error: malformed statement\ntestbench.v:95: error: Incomprehensible case expression.\ntestbench.v:96: syntax error\nI give up."
+            }
+        ]
+    },
+    {
+        "module_name": "review2015_fsmseq",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input reset,\n  input data,\n  output start_shifting\n);\n    reg [3:0] state;\n  reg start_shifting_reg;\n\n  // State encoding\n  localparam IDLE = 4'b0000;\n  localparam FOUND_1 = 4'b0001;\n  localparam FOUND_11 = 4'b0010;\n  localparam FOUND_110 = 4'b0011;\n  localparam FOUND_1101 = 4'b0100;\n\n  // State transition and output logic\n  always @(posedge clk) begin\n    if (reset) begin\n      state <= IDLE;\n      start_shifting_reg <= 1'b0;\n    end else begin\n      case (state)\n        IDLE: begin\n          if (data) begin\n            state <= FOUND_1;\n          end\n        end\n        FOUND_1: begin\n          if (data) begin\n            state <= FOUND_11;\n          end else begin\n            state <= IDLE;\n          end\n        end\n        FOUND_11: begin\n          if (data) begin\n            state <= FOUND_110;\n          end else begin\n            state <= IDLE;\n          end\n        end\n        FOUND_110: begin\n          if (data) begin\n            state <= FOUND_1101;\n            start_shifting_reg <= 1'b1;\n          end else begin\n            state <= IDLE;\n          end\n        end\n        FOUND_1101: begin\n          start_shifting_reg <= 1'b1;\n          state <= FOUND_1101; // Stay in this state until reset\n        end\n        default: state <= IDLE;\n      endcase\n    end\n  end\n\n  assign start_shifting = start_shifting_reg;\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = clk;\nendmodule",
+                "pass": "测试失败: 643个样本中有210个不匹配"
+            }
+        ]
+    },
+    {
+        "module_name": "review2015_fsmshift",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input reset,\n  output shift_ena\n);\n    reg [3:0] shift_ena_reg;\n\n  always @(posedge clk) begin\n    if (reset) begin\n      shift_ena_reg <= 4'b1111; // Assert shift_ena for 4 cycles on reset\n    end else begin\n      shift_ena_reg <= {shift_ena_reg[2:0], 1'b0}; // Shift left and set LSB to 0\n    end\n  end\n\n  assign shift_ena = shift_ena_reg[3]; // Output the most significant bit\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = clk;\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "review2015_shiftcount",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input shift_ena,\n  input count_ena,\n  input data,\n  output reg [3:0] q\n);\n    // Internal register to hold the current value of the shift register\n  reg [3:0] shift_reg;\n\n  always @(posedge clk) begin\n    // Shift the register if shift_ena is high\n    if (shift_ena) begin\n      shift_reg <= {shift_reg[2:0], data}; // Shift in the new data\n    end\n    // Decrement the register if count_ena is high\n    if (count_ena) begin\n      shift_reg <= shift_reg - 1; // Decrement the register\n    end\n  end\n\n  // Assign the current value of the shift register to output q\n  assign q = shift_reg;\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = clk;\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "ringer",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input ring,\n  input vibrate_mode,\n  output ringer,\n  output motor\n);\n    // Assign ringer or motor based on the vibrate_mode\n  assign ringer = ~vibrate_mode & ring;\n  assign motor = vibrate_mode;\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = ring;\nendmodule",
+                "pass": "测试失败: 19个样本中有4个不匹配"
+            }
+        ]
+    },
+    {
+        "module_name": "rotate100",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input load,\n  input [1:0] ena,\n  input [99:0] data,\n  output reg [99:0] q\n);\n    reg [99:0] shift_reg;\n\n  always @(posedge clk) begin\n    if (load) begin\n      shift_reg <= data; // Load data into shift register\n    end else begin\n      case (ena)\n        2'b01: shift_reg <= {shift_reg[98:0], shift_reg[99]}; // Rotate right\n        2'b10: shift_reg <= {shift_reg[0], shift_reg[99:1]}; // Rotate left\n        default: shift_reg <= shift_reg; // No rotation\n      endcase\n    end\n  end\n\n  assign q = shift_reg; // Output the current state of the shift register\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = clk;\nendmodule",
+                "pass": "测试失败: 4005个样本中有3292个不匹配"
+            }
+        ]
+    },
+    {
+        "module_name": "rule110",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input load,\n  input [511:0] data,\n  output reg [511:0] q\n);\n    reg [511:0] q_next;\n\n  always @(posedge clk) begin\n    if (load) begin\n      q <= data; // Load the data into the state\n    end else begin\n      // Calculate the next state based on Rule 110\n      q_next[0] <= (q[1] ^ q[0]) ^ q[511]; // Left boundary\n      q_next[511] <= (q[510] ^ q[511]) ^ q[0]; // Right boundary\n      for (int i = 1; i < 511; i++) begin\n        q_next[i] <= (q[i-1] ^ q[i] ^ q[i+1]) ? 1'b1 : 1'b0; // Center cell\n      end\n      q <= q_next; // Update the state\n    end\n  end\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = clk;\nendmodule",
+                "pass": "测试失败: 6283个样本中有6220个不匹配"
+            }
+        ]
+    },
+    {
+        "module_name": "rule90",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input load,\n  input [511:0] data,\n  output reg [511:0] q\n);\n    reg [511:0] q_next;\n\n  // Sequential logic to update the state of the cells\n  always @(posedge clk) begin\n    if (load) begin\n      q <= data; // Load the data into the system\n    end else begin\n      q <= q_next; // Update the state with the next state\n    end\n  end\n\n  // Combinational logic to determine the next state of each cell\n  always @(*) begin\n    q_next = 512'b0; // Initialize next state to zero\n    for (integer i = 0; i < 512; i = i + 1) begin\n      // Calculate the next state based on the current state and neighbors\n      if (i == 0) begin\n        q_next[i] = (q[511] ^ q[i] ^ q[i+1]); // Left boundary\n      end else if (i == 511) begin\n        q_next[i] = (q[i-1] ^ q[i] ^ q[0]); // Right boundary\n      end else begin\n        q_next[i] = (q[i-1] ^ q[i] ^ q[i+1]); // General case\n      end\n    end\n  end\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = clk;\nendmodule",
+                "pass": "测试失败: 7121个样本中有7058个不匹配"
+            }
+        ]
+    },
+    {
+        "module_name": "shift18",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input load,\n  input ena,\n  input [1:0] amount,\n  input [63:0] data,\n  output reg [63:0] q\n);\n    always @(posedge clk) begin\n    if (load) begin\n      q <= data; // Load data into the shift register\n    end else if (ena) begin\n      case (amount)\n        2'b00: q <= {q[62:0], 1'b0}; // Shift left by 1 bit\n        2'b01: q <= {q[56:0], 8'b0}; // Shift left by 8 bits\n        2'b10: q <= {1'b0, q[63:1]}; // Shift right by 1 bit\n        2'b11: q <= {8'b0, q[63:8]}; // Shift right by 8 bits\n        default: q <= q; // No shift\n      endcase\n    end\n  end\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = clk;\nendmodule",
+                "pass": "测试失败: 4041个样本中有1356个不匹配"
+            }
+        ]
+    },
+    {
+        "module_name": "shift4",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input areset,\n  input load,\n  input ena,\n  input [3:0] data,\n  output reg [3:0] q\n);\n    // Asynchronous reset and synchronous load and enable\n  always @(posedge clk or posedge areset) begin\n    if (areset) begin\n      q <= 4'b0; // Reset the shift register to zero\n    end else if (load) begin\n      q <= data; // Load data into the shift register\n    end else if (ena) begin\n      q <= {1'b0, q[3:1]}; // Shift right, q[3] becomes zero\n    end\n  end\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = clk;\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "step_one",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  output one\n);\n    // Drive output one with a constant value of 1\n  assign one = 1'b1;\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = one;\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "thermostat",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input mode,\n  input too_cold,\n  input too_hot,\n  input fan_on,\n  output heater,\n  output aircon,\n  output fan\n);\n    // Assign outputs based on the mode and temperature conditions\n  assign heater = mode ? too_cold : 1'b0; // Heater on in heating mode if too cold\n  assign aircon = mode ? 1'b0 : too_hot; // AC on in cooling mode if too hot\n  assign fan = (heater || aircon || fan_on); // Fan on if heater or AC is on or user requests fan\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = mode;\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "timer",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input load,\n  input [9:0] data,\n  output tc\n);\n    reg [9:0] counter;\n  reg tc_reg;\n\n  // Always block to handle counter logic\n  always @(posedge clk) begin\n    if (load) begin\n      counter <= data; // Load the counter with the data\n    end else if (counter > 0) begin\n      counter <= counter - 1; // Decrement the counter\n    end\n    // Set tc_reg to 1 when counter reaches 0\n    tc_reg <= (counter == 0);\n  end\n\n  assign tc = tc_reg; // Output the terminal count signal\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = clk;\nendmodule",
+                "pass": "测试失败: 7127个样本中有250个不匹配"
+            }
+        ]
+    },
+    {
+        "module_name": "truthtable1",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input x3,\n  input x2,\n  input x1,\n  output f\n);\n    // Combinational logic for the given truth table\n  assign f = (x3 & ~x2 & ~x1) | (~x3 & x2 & ~x1) | (~x3 & ~x2 & x1) | (x3 & x2 & x1);\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = x3;\nendmodule",
+                "pass": "测试失败: 58个样本中有8个不匹配"
+            }
+        ]
+    },
+    {
+        "module_name": "vector0",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input [2:0] vec,\n  output [2:0] outv,\n  output o2,\n  output o1,\n  output o0\n);\n    // Assign the input vector to the output vector\n  assign outv = vec;\n\n  // Assign the individual bits of the input vector to the output bits\n  assign o2 = vec[2];\n  assign o1 = vec[1];\n  assign o0 = vec[0];\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = vec;\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "vector1",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input [15:0] in,\n  output [7:0] out_hi,\n  output [7:0] out_lo\n);\n    // Assign the upper and lower bytes of the input to the output ports\n  assign out_hi = in[15:8];  // Upper byte\n  assign out_lo = in[7:0];   // Lower byte\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = in;\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "vector100r",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input [99:0] in,\n  output reg [99:0] out\n);\n    \n  // Always block to reverse the bit ordering of the input\n  always @(*) begin\n    out = {in[99], in[98], in[97], in[96], in[95], in[94], in[93], in[92], in[91], in[90],\n           in[89], in[88], in[87], in[86], in[85], in[84], in[83], in[82], in[81], in[80],\n           in[79], in[78], in[77], in[76], in[75], in[74], in[73], in[72], in[71], in[70],\n           in[69], in[68], in[67], in[66], in[65], in[64], in[63], in[62], in[61], in[60],\n           in[59], in[58], in[57], in[56], in[55], in[54], in[53], in[52], in[51], in[50],\n           in[49], in[48], in[47], in[46], in[45], in[44], in[43], in[42], in[41], in[40],\n           in[39], in[38], in[37], in[36], in[35], in[34], in[33], in[32], in[31], in[30],\n           in[29], in[28], in[27], in[26], in[25], in[24], in[23], in[22], in[21], in[20],\n           in[19], in[18], in[17], in[16], in[15], in[14], in[13], in[12], in[11], in[10],\n           in[9], in[8], in[7], in[6], in[5],",
+                "pass": "编译失败: testbench.v:1: error: `timescale directive can not be inside a module definition.\ntestbench.v:6: syntax error\ntestbench.v:9: error: malformed statement\ntestbench.v:11: syntax error\ntestbench.v:12: Syntax in assignment statement l-value.\ntestbench.v:14: syntax error\ntestbench.v:15: error: malformed statement"
+            }
+        ]
+    },
+    {
+        "module_name": "vector2",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input [31:0] in,\n  output [31:0] out\n);\n    // Reverse the byte order of the input\n  assign out = {in[7:0], in[15:8], in[23:16], in[31:24]};\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = in;\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "vector3",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input [4:0] a,\n  input [4:0] b,\n  input [4:0] c,\n  input [4:0] d,\n  input [4:0] e,\n  input [4:0] f,\n  output [7:0] w,\n  output [7:0] x,\n  output [7:0] y,\n  output [7:0] z\n);\n    // Concatenate the input vectors\n  wire [29:0] concat_in;\n  assign concat_in = {a, b, c, d, e, f};\n\n  // Split the concatenated input into 8-bit output vectors\n  assign w = {1'b0, 1'b0, concat_in[29:22]}; // w is the 30th bit\n  assign x = {1'b0, 1'b0, concat_in[21:14]}; // x is the 29th bit\n  assign y = {1'b0, 1'b0, concat_in[13:6]};  // y is the 28th bit\n  assign z = {1'b0, 1'b0, concat_in[5:0], 2'b00}; // z is the 27th and 26th bits\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = a;\nendmodule",
+                "pass": "测试失败: 126个样本中有126个不匹配"
+            }
+        ]
+    },
+    {
+        "module_name": "vector4",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input [7:0] in,\n  output [31:0] out\n);\n    // Sign-extend the 8-bit input to 32 bits\n  assign out = {24'b111111111111111111111111, in};\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = in;\nendmodule",
+                "pass": "测试失败: 100个样本中有51个不匹配"
+            }
+        ]
+    },
+    {
+        "module_name": "vector5",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input a,\n  input b,\n  input c,\n  input d,\n  input e,\n  output [24:0] out\n);\n    // Compute pairwise one-bit comparisons\n  assign out[24] = ~a ^ a;\n  assign out[23] = ~a ^ b;\n  assign out[22] = ~a ^ c;\n  assign out[21] = ~a ^ d;\n  assign out[20] = ~a ^ e;\n  assign out[19] = ~b ^ a;\n  assign out[18] = ~b ^ b;\n  assign out[17] = ~b ^ c;\n  assign out[16] = ~b ^ d;\n  assign out[15] = ~b ^ e;\n  assign out[14] = ~c ^ a;\n  assign out[13] = ~c ^ b;\n  assign out[12] = ~c ^ c;\n  assign out[11] = ~c ^ d;\n  assign out[10] = ~c ^ e;\n  assign out[9] = ~d ^ a;\n  assign out[8] = ~d ^ b;\n  assign out[7] = ~d ^ c;\n  assign out[6] = ~d ^ d;\n  assign out[5] = ~d ^ e;\n  assign out[4] = ~e ^ a;\n  assign out[3] = ~e ^ b;\n  assign out[2] = ~e ^ c;\n  assign out[1] = ~e ^ d;\n  assign out[0] = ~e ^ e;\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = a;\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "vectorgates",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input [2:0] a,\n  input [2:0] b,\n  output [2:0] out_or_bitwise,\n  output out_or_logical,\n  output [5:0] out_not\n);\n    // Compute the bitwise-OR of the two vectors\n  assign out_or_bitwise = a | b;\n\n  // Compute the logical-OR of the two vectors\n  assign out_or_logical = |(a | b);\n\n  // Compute the inverse (NOT) of both vectors\n  assign out_not[5:3] = ~b;\n  assign out_not[2:0] = ~a;\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = a;\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "vectorr",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input [7:0] in,\n  output [7:0] out\n);\n    // Reverse the bit ordering of the input port\n  assign out = {in[0], in[1], in[2], in[3], in[4], in[5], in[6], in[7]};\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = in;\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "wire",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input in,\n  output out\n);\n    // Assign the input to the output, creating a wire behavior\n  assign out = in;\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = in;\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "wire4",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input a,\n  input b,\n  input c,\n  output w,\n  output x,\n  output y,\n  output z\n);\n    // Assigning inputs to outputs as per the specified behavior\n  assign w = a;\n  assign x = b;\n  assign y = b;\n  assign z = c;\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = a;\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "wire_decl",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input a,\n  input b,\n  input c,\n  input d,\n  output out,\n  output out_n\n);\n    // Intermediate wires for AND and OR gates\n  wire and_out1, and_out2;\n\n  // First layer: AND gates\n  and and1 (and_out1, a, b);\n  and and2 (and_out2, c, d);\n\n  // Second layer: OR gate\n  or or1 (out, and_out1, and_out2);\n\n  // Inverted output\n  not not1 (out_n, out);\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = a;\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "xnorgate",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input a,\n  input b,\n  output out\n);\n    // Implementing an XNOR gate using a simple logic\n  assign out = ~(a ^ b);\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = a;\nendmodule",
+                "pass": "true"
+            }
+        ]
+    },
+    {
+        "module_name": "zero",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  output zero\n);\n    // Assign the output zero to a constant LOW value\n  assign zero = 1'b0;\n\n    (* keep = \"true\" *) reg spr_gate_04;\n    always @(*) spr_gate_04 = wire zero;\nendmodule",
+                "pass": ""
+            }
+        ]
+    }
+]

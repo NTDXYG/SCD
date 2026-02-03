@@ -1,0 +1,1406 @@
+[
+    {
+        "module_name": "2012_q1g",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input [3:0] x,\n  output logic f\n);\n    // Truth table for output f based on input x\n  always_comb begin\n    case (x)\n      4'b0000: f = 1'b0;\n      4'b0001: f = 1'b1;\n      4'b0010: f = 1'b0;\n      4'b0011: f = 1'b1;\n      4'b0100: f = 1'b1;\n      4'b0101: f = 1'b0;\n      4'b0110: f = 1'b1;\n      4'b0111: f = 1'b0;\n      4'b1000: f = 1'b0;\n      4'b1001: f = 1'b1;\n      4'b1010: f = 1'b0;\n      4'b1011: f = 1'b1;\n      4'b1100: f = 1'b1;\n      4'b1101: f = 1'b0;\n      4'b1110: f = 1'b1;\n      4'b1111: f = 1'b0;\n      default: f = 1'b0; // Default case to avoid latches\n    endcase\n  end\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "2012_q2b",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input [5:0] y,\n  input w,\n  output Y1,\n  output Y3\n);\n    \n  // State encoding\n  parameter S0 = 6'b000000;\n  parameter S1 = 6'b000001;\n  parameter S2 = 6'b000010;\n  parameter S3 = 6'b000011;\n  parameter S4 = 6'b000100;\n  parameter S5 = 6'b000101;\n  parameter S6 = 6'b000110;\n  parameter S7 = 6'b000111;\n  parameter S8 = 6'b001000;\n  parameter S9 = 6'b001001;\n  parameter S10 = 6'b001010;\n  parameter S11 = 6'b001011;\n  parameter S12 = 6'b001100;\n  parameter S13 = 6'b001101;\n  parameter S14 = 6'b001110;\n  parameter S15 = 6'b001111;\n  parameter S16 = 6'b010000;\n  parameter S17 = 6'b010001;\n  parameter S18 = 6'b010010;\n  parameter S19 = 6'b010011;\n  parameter S20 = 6'b010100;\n  parameter S21 = 6'b010101;\n  parameter S22 = 6'b010110;\n  parameter S23 = 6'b010111;\n  parameter S24 = 6'b011000;\n  parameter S25 = 6'b011001;\n  parameter S26 = 6'b011010;\n  parameter S27 = 6'b011011;\n  parameter S28 = 6'b01",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "2012_q2fsm",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input reset,\n  input w,\n  output z\n);\n    // State encoding\n  parameter A = 2'b00;\n  parameter B = 2'b01;\n  parameter C = 2'b10;\n  parameter D = 2'b11;\n\n  // State register\n  reg [1:0] state;\n\n  // Output signal\n  reg z_reg;\n\n  // State transition and output logic\n  always @(posedge clk) begin\n    if (reset) begin\n      state <= A; // Initialize to state A on reset\n      z_reg <= 1'b0;\n    end else begin\n      case (state)\n        A: begin\n          if (w) begin\n            state <= B;\n            z_reg <= 1'b1;\n          end else begin\n            state <= C;\n            z_reg <= 1'b0;\n          end\n        end\n        B: begin\n          if (w) begin\n            state <= C;\n            z_reg <= 1'b0;\n          end else begin\n            state <= D;\n            z_reg <= 1'b1;\n          end\n        end\n        C: begin\n          if (w) begin\n            state <= D;\n            z_reg <= 1'b1;\n          end else begin\n            state <= A;\n            z_reg <= 1'b0;\n          end\n        end\n        D: begin\n          if (w) begin\n            state <= A;\n            z_reg <= 1'b0;\n          end else begin\n            state <= B;\n            z_reg <= 1'b1;\n          end\n        end\n      endcase\n    end\n  end\n\n  // Continuous assignment for output\n  assign z = z_reg;\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "2013_q2afsm",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input resetn,\n  input  [2:0] r,\n  output [2:0] g\n);\n    // State encoding\n  parameter S0 = 3'b000, S1 = 3'b001, S2 = 3'b010, S3 = 3'b011;\n  reg [2:0] state, next_state;\n\n  // State register\n  always @(posedge clk or negedge resetn) begin\n    if (!resetn) begin\n      state <= S0;\n    end else begin\n      state <= next_state;\n    end\n  end\n\n  // Next state logic\n  always @(*) begin\n    case (state)\n      S0: begin\n        if (r[0]) next_state = S1;\n        else if (r[1]) next_state = S2;\n        else if (r[2]) next_state = S3;\n        else next_state = S0;\n      end\n      S1: begin\n        if (r[1]) next_state = S2;\n        else if (r[2]) next_state = S3;\n        else if (r[0]) next_state = S1;\n        else next_state = S0;\n      end\n      S2: begin\n        if (r[2]) next_state = S3;\n        else if (r[0]) next_state = S1;\n        else if (r[1]) next_state = S2;\n        else next_state = S0;\n      end\n      S3: begin\n        if (r[0]) next_state = S1;\n        else if (r[1]) next_state = S2;\n        else if (r[2]) next_state = S3;\n        else next_state = S0;\n      end\n      default: next_state = S0;\n    endcase\n  end\n\n  // Output logic\n  assign g[0] = (state == S1 || state == S3);\n  assign g[1] = (state == S2 || state == S3);\n  assign g[2] = (state == S3);\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "2013_q2bfsm",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input resetn,\n  input x,\n  input y,\n  output f,\n  output g\n);\n    reg f_reg;\n  reg g_reg;\n  reg [1:0] x_seq;\n  reg y_detected;\n\n  // Sequential logic for FSM\n  always @(posedge clk or negedge resetn) begin\n    if (!resetn) begin\n      f_reg <= 1'b0;\n      g_reg <= 1'b0;\n      x_seq <= 2'b00;\n      y_detected <= 1'b0;\n    end else begin\n      // Set f to 1 for one clock cycle on reset deassertion\n      f_reg <= 1'b1;\n      // Check for x sequence\n      x_seq <= {x_seq[0], x};\n      if (x_seq == 2'b010) begin\n        g_reg <= 1'b1;\n        y_detected <= 1'b0; // Reset y_detected\n      end\n      // Monitor y input\n      if (g_reg) begin\n        if (y) begin\n          y_detected <= 1'b1;\n        end else if (y_detected) begin\n          g_reg <= 1'b0; // Set g to 0 if y does not become 1 within two cycles\n        end\n      end\n    end\n  end\n\n  // Assign outputs\n  assign f = f_reg;\n  assign g = g_reg;\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "2014_q3bfsm",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input reset,\n  input x,\n  output reg z\n);\n    reg [2:0] y;\n\n  // State transition logic\n  always @(posedge clk) begin\n    if (reset) begin\n      y <= 3'b000; // Reset to state 000\n      z <= 1'b0;\n    end else begin\n      case (y)\n        3'b000: begin\n          y <= (x) ? 3'b001 : 3'b000;\n          z <= (x) ? 1'b0 : 1'b0;\n        end\n        3'b001: begin\n          y <= (x) ? 3'b100 : 3'b001;\n          z <= (x) ? 1'b0 : 1'b0;\n        end\n        3'b010: begin\n          y <= (x) ? 3'b001 : 3'b010;\n          z <= (x) ? 1'b0 : 1'b0;\n        end\n        3'b011: begin\n          y <= (x) ? 3'b010 : 3'b011;\n          z <= (x) ? 1'b1 : 1'b0;\n        end\n        3'b100: begin\n          y <= (x) ? 3'b011 : 3'b100;\n          z <= (x) ? 1'b1 : 1'b1;\n        end\n        default: begin\n          y <= 3'b000; // Default case to avoid latches\n          z <= 1'b0;\n        end\n      endcase\n    end\n  end\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "2014_q3c",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input x,\n  input [2:0] y,\n  output reg Y0,\n  output reg z\n);\n    reg [2:0] Y;\n\n  // State transition logic\n  always @(posedge clk) begin\n    case (Y)\n      3'b000: begin\n        if (x) Y <= 3'b001;\n        else Y <= 3'b000;\n      end\n      3'b001: begin\n        if (x) Y <= 3'b010;\n        else Y <= 3'b000;\n      end\n      3'b010: begin\n        if (x) Y <= 3'b011;\n        else Y <= 3'b000;\n      end\n      3'b011: begin\n        if (x) Y <= 3'b100;\n        else Y <= 3'b000;\n      end\n      3'b100: begin\n        if (x) Y <= 3'b101;\n        else Y <= 3'b000;\n      end\n      3'b101: begin\n        if (x) Y <= 3'b110;\n        else Y <= 3'b000;\n      end\n      3'b110: begin\n        if (x) Y <= 3'b111;\n        else Y <= 3'b000;\n      end\n      3'b111: begin\n        if (x) Y <= 3'b000;\n        else Y <= 3'b000;\n      end\n      default: Y <= 3'b000;\n    endcase\n  end\n\n  // Output logic\n  always @(Y) begin\n    Y0 = Y[0];\n    z = (Y == 3'b111);\n  end\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "2014_q3fsm",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input reset,\n  input s,\n  input w,\n  output reg z\n);\n    // Define the states of the FSM\n  parameter A = 2'b00;\n  parameter B = 2'b01;\n  parameter C = 2'b10;\n  parameter D = 2'b11;\n\n  // Define the current state and next state variables\n  reg [1:0] state, next_state;\n  reg [1:0] count;\n\n  // Define the state transition logic\n  always @(*) begin\n    case (state)\n      A: next_state = (s) ? B : A;\n      B: next_state = (count == 2) ? C : B;\n      C: next_state = D;\n      D: next_state = A;\n      default: next_state = A;\n    endcase\n  end\n\n  // Define the output logic\n  always @(*) begin\n    case (state)\n      A: z = 0;\n      B: z = 0;\n      C: z = (count == 2) ? 1 : 0;\n      D: z = 0;\n      default: z = 0;\n    endcase\n  end\n\n  // Define the count logic\n  always @(posedge clk) begin\n    if (reset) begin\n      state <= A;\n      count <= 0;\n    end else begin\n      state <= next_state;\n      if (state == B) begin\n        count <= count + 1;\n      end else begin\n        count <= 0;\n      end\n    end\n  end\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "2014_q4a",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input w,\n  input R,\n  input E,\n  input L,\n  output reg Q\n);\n    reg [3:0] shift_reg;\n\n  always @(posedge clk) begin\n    if (L) begin\n      shift_reg <= R; // Load the value of R into the shift register\n    end else if (E) begin\n      shift_reg <= {shift_reg[2:0], w}; // Shift left and insert w at the LSB\n    end\n  end\n\n  assign Q = shift_reg[3]; // Output the MSB of the shift register\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "7420",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input p1a,\n  input p1b,\n  input p1c,\n  input p1d,\n  output p1y,\n  input p2a,\n  input p2b,\n  input p2c,\n  input p2d,\n  output p2y\n);\n    // Internal wires for the NAND gates\n  wire nand1_out;\n  wire nand2_out;\n\n  // First NAND gate\n  nand nand1 (nand1_out, p1a, p1b, p1c, p1d);\n  // Second NAND gate\n  nand nand2 (nand2_out, p2a, p2b, p2c, p2d);\n\n  // Output assignments\n  assign p1y = nand1_out;\n  assign p2y = nand2_out;\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "7458",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input p1a,\n  input p1b,\n  input p1c,\n  input p1d,\n  input p1e,\n  input p1f,\n  output p1y,\n  input p2a,\n  input p2b,\n  input p2c,\n  input p2d,\n  output p2y\n);\n    // Internal wires for AND gates\n  wire and1_out;\n  wire and2_out;\n  wire and3_out;\n  wire and4_out;\n\n  // AND gates\n  assign and1_out = p1a & p1b & p1c;  // AND gate 1\n  assign and2_out = p1d & p1e & p1f;  // AND gate 2\n  assign and3_out = p2a & p2b;         // AND gate 3\n  assign and4_out = p2c & p2d;         // AND gate 4\n\n  // OR gates\n  assign p1y = and1_out | and2_out;    // OR of AND gates 1 and 2\n  assign p2y = and3_out | and4_out;    // OR of AND gates 3 and 4\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "alwaysblock1",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input a,\n  input b,\n  output out_assign,\n  output reg out_alwaysblock\n);\n    // Continuous assignment for AND operation\n  assign out_assign = a & b;\n\n  // Combinational always block for AND operation\n  always @(*) begin\n    out_alwaysblock = a & b;\n  end\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "alwaysblock2",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input a,\n  input b,\n  output out_assign,\n  output reg out_always_comb,\n  output reg out_always_ff\n);\n    // Using an assign statement to compute XOR\n  assign out_assign = a ^ b;\n\n  // Using a combinational always block to compute XOR\n  always @(*) begin\n    out_always_comb = a ^ b;\n  end\n\n  // Using a clocked sequential always block to compute XOR\n  always @(posedge clk) begin\n    out_always_ff <= a ^ b;\n  end\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "always_case",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input [2:0] sel,\n  input [3:0] data0,\n  input [3:0] data1,\n  input [3:0] data2,\n  input [3:0] data3,\n  input [3:0] data4,\n  input [3:0] data5,\n  output reg [3:0] out\n);\n    always @(*) begin\n    case (sel)\n      3'b000: out = data0;\n      3'b001: out = data1;\n      3'b010: out = data2;\n      3'b011: out = data3;\n      3'b100: out = data4;\n      3'b101: out = data5;\n      default: out = 4'b0000; // Set output to zero for invalid sel\n    endcase\n  end\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "always_case2",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input [3:0] in,\n  output reg [1:0] pos\n);\n    always @(*) begin\n    // Default output to zero\n    pos = 2'b00;\n    // Check each bit of the input\n    if (in[3]) pos = 2'b11; // If the highest bit is high\n    else if (in[2]) pos = 2'b10;\n    else if (in[1]) pos = 2'b01;\n    else if (in[0]) pos = 2'b00; // If the lowest bit is high\n  end\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "always_casez",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input [7:0] in,\n  output reg [2:0] pos\n);\n    always @(*) begin\n    // Initialize pos to 0\n    pos = 3'b000;\n    // Check each bit from least significant to most significant\n    for (int i = 0; i < 8; i++) begin\n      if (in[i]) begin\n        pos = i; // Set pos to the position of the first high bit\n        break; // Exit loop once a high bit is found\n      end\n    end\n  end\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "always_if",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input a,\n  input b,\n  input sel_b1,\n  input sel_b2,\n  output out_assign,\n  output reg out_always\n);\n    // Using assign statements to create the 2-to-1 multiplexer\n  assign out_assign = (sel_b1 && sel_b2) ? b : a;\n\n  // Using a procedural if statement to create the same functionality\n  always @(*) begin\n    if (sel_b1 && sel_b2) begin\n      out_always = b;\n    end else begin\n      out_always = a;\n    end\n  end\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "always_if2",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input cpu_overheated,\n  output reg shut_off_computer,\n  input arrived,\n  input gas_tank_empty,\n  output reg keep_driving\n);\n    // Always block to control the shut_off_computer output\n  always @(*) begin\n    if (cpu_overheated) begin\n      shut_off_computer = 1;\n    end else if (arrived && gas_tank_empty) begin\n      shut_off_computer = 1;\n    end else begin\n      shut_off_computer = 0;\n    end\n  end\n\n  // Always block to control the keep_driving output\n  always @(*) begin\n    if (cpu_overheated) begin\n      keep_driving = 0;\n    end else if (arrived && gas_tank_empty) begin\n      keep_driving = 0;\n    end else begin\n      keep_driving = 1;\n    end\n  end\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "always_nolatches",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input [15:0] scancode,\n  output reg left,\n  output reg down,\n  output reg right,\n  output reg up\n);\n    always @(*) begin\n    // Initialize outputs to 0\n    left = 0;\n    down = 0;\n    right = 0;\n    up = 0;\n\n    // Check for specific scancode values for each arrow key\n    case (scancode)\n      16'he06b: left = 1; // Left arrow\n      16'he072: down = 1; // Down arrow\n      16'he074: right = 1; // Right arrow\n      16'he075: up = 1; // Up arrow\n      default: begin\n        // If no match, all outputs remain deasserted\n      end\n    endcase\n  end\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "andgate",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input a,\n  input b,\n  output out\n);\n    // Perform logical AND operation on inputs a and b\n  assign out = a & b;\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "bugs_addsubz",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input do_sub,\n  input [7:0] a,\n  input [7:0] b,\n  output reg [7:0] out,\n  output reg result_is_zero\n);\n    always @(*) begin\n    if (do_sub) begin\n      out = a - b;\n      result_is_zero = (out == 8'b0);\n    end else begin\n      out = a + b;\n      result_is_zero = (out == 8'b0);\n    end\n  end\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "bugs_case",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input [7:0] code,\n  output reg [3:0] out,\n  output reg valid\n);\n    always @(*) begin\n    // Default values\n    out = 4'b0000;\n    valid = 1'b0;\n\n    // Check for recognized scancodes\n    case (code)\n      8'h04: begin\n        out = 4'b0000; // Key 0\n        valid = 1'b1;\n      end\n      8'h05: begin\n        out = 4'b0001; // Key 1\n        valid = 1'b1;\n      end\n      8'h06: begin\n        out = 4'b0010; // Key 2\n        valid = 1'b1;\n      end\n      8'h07: begin\n        out = 4'b0011; // Key 3\n        valid = 1'b1;\n      end\n      8'h08: begin\n        out = 4'b0100; // Key 4\n        valid = 1'b1;\n      end\n      8'h09: begin\n        out = 4'b0101; // Key 5\n        valid = 1'b1;\n      end\n      8'h0A: begin\n        out = 4'b0110; // Key 6\n        valid = 1'b1;\n      end\n      8'h0B: begin\n        out = 4'b0111; // Key 7\n        valid = 1'b1;\n      end\n      8'h0C: begin\n        out = 4'b1000; // Key 8\n        valid = 1'b1;\n      end\n      8'h0D: begin\n        out = 4'b1001; // Key 9\n        valid = 1'b1;\n      end\n      default: begin\n        out = 4'b0000; // Unrecognized scancode\n        valid = 1'b0;\n      end\n    endcase\n  end\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "bugs_mux2",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input sel,\n  input [7:0] a,\n  input [7:0] b,\n  output reg [7:0] out\n);\n    // Always block to select between a and b based on the value of sel\n  always @(*) begin\n    if (sel) begin\n      out = b; // If sel is high, output b\n    end else begin\n      out = a; // If sel is low, output a\n    end\n  end\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "circuit1",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input a,\n  input b,\n  output q\n);\n    // Combinational logic to determine output q based on inputs a and b\n  assign q = a & b; // q is true only if both a and b are true\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "circuit10",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input a,\n  input b,\n  output q,\n  output state\n);\n    reg state_reg;\n  wire a_and_b;\n\n  // Combinational logic to determine the output 'q' based on inputs 'a' and 'b'\n  assign a_and_b = a & b;\n\n  // Sequential logic triggered on the positive clock edge\n  always @(posedge clk) begin\n    state_reg <= a_and_b;\n  end\n\n  // Output the state of the flip-flop\n  assign state = state_reg;\n  assign q = a_and_b;\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "circuit2",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input a,\n  input b,\n  input c,\n  input d,\n  output q\n);\n    // Logic function based on the provided waveforms\n  assign q = (a & b & c & d) | (a & b & ~c & ~d) | (~a & b & c & ~d) | (~a & b & ~c & d);\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "circuit3",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input a,\n  input b,\n  input c,\n  input d,\n  output q\n);\n    // Combinational logic to compute the output q based on the inputs a, b, c, and d\n  assign q = (a & b) | (c & d);\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "circuit4",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input a,\n  input b,\n  input c,\n  input d,\n  output q\n);\n    // Combinational logic to determine output q based on input values\n  assign q = (a & b) | (c & d);\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "circuit5",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input [3:0] a,\n  input [3:0] b,\n  input [3:0] c,\n  input [3:0] d,\n  input [3:0] e,\n  output reg [3:0] q\n);\n    always @(*) begin\n    // The output q is determined by the following logic:\n    // If a is greater than b, set q to a.\n    // If c is greater than d, set q to c.\n    // If e is greater than both a and c, set q to e.\n    // Otherwise, set q to 0.\n    if (a > b) begin\n      q = a;\n    end else if (c > d) begin\n      q = c;\n    end else if (e > a && e > c) begin\n      q = e;\n    end else begin\n      q = 4'b0000;\n    end\n  end\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "circuit6",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input [2:0] a,\n  output reg [15:0] q\n);\n    always @(*) begin\n    case (a)\n      3'b000: q = 16'b0000000000000001;\n      3'b001: q = 16'b0000000000000010;\n      3'b010: q = 16'b0000000000000100;\n      3'b011: q = 16'b0000000000001000;\n      3'b100: q = 16'b0000000000010000;\n      3'b101: q = 16'b0000000000100000;\n      3'b110: q = 16'b0000000001000000;\n      3'b111: q = 16'b0000000010000000;\n      default: q = 16'b0000000000000000;\n    endcase\n  end\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "circuit7",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input a,\n  output reg q\n);\n    // State definitions\n  parameter S0 = 2'b00;\n  parameter S1 = 2'b01;\n  parameter S2 = 2'b10;\n  parameter S3 = 2'b11;\n\n  // State register\n  reg [1:0] state, next_state;\n\n  // State transition and output logic\n  always @(posedge clk) begin\n    state <= next_state;\n  end\n\n  always @(*) begin\n    case (state)\n      S0: begin\n        if (a) begin\n          next_state = S1;\n          q = 1'b0;\n        end else begin\n          next_state = S0;\n          q = 1'b0;\n        end\n      end\n      S1: begin\n        if (a) begin\n          next_state = S2;\n          q = 1'b1;\n        end else begin\n          next_state = S0;\n          q = 1'b0;\n        end\n      end\n      S2: begin\n        if (a) begin\n          next_state = S3;\n          q = 1'b1;\n        end else begin\n          next_state = S1;\n          q = 1'b1;\n        end\n      end\n      S3: begin\n        if (a) begin\n          next_state = S0;\n          q = 1'b0;\n        end else begin\n          next_state = S2;\n          q = 1'b1;\n        end\n      end\n      default: begin\n        next_state = S0;\n        q = 1'b0;\n      end\n    endcase\n  end\n\n  // Initial state\n  initial begin\n    state = S0;\n    q = 1'b0;\n  end\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "circuit8",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clock,\n  input a,\n  output reg p,\n  output reg q\n);\n    // Internal register to hold the previous value of 'a'\n  reg a_prev;\n\n  // Always block triggered on the rising edge of the clock\n  always @(posedge clock) begin\n    // Update the previous value of 'a'\n    a_prev <= a;\n    // Update 'p' based on the current value of 'a'\n    p <= a;\n    // Update 'q' based on the previous value of 'a'\n    q <= a_prev;\n  end\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "circuit9",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input a,\n  output reg [2:0] q\n);\n    reg [2:0] count;\n\n  always @(posedge clk) begin\n    if (a) begin\n      count <= count + 1;\n    end else begin\n      count <= 0;\n    end\n  end\n\n  always @(posedge clk) begin\n    q <= count;\n  end\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "conditional",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input [7:0] a,\n  input [7:0] b,\n  input [7:0] c,\n  input [7:0] d,\n  output reg [7:0] min\n);\n    always @(*) begin\n    // Compare the four input values and find the minimum\n    if (a < b) begin\n      if (a < c) begin\n        if (a < d) begin\n          min = a; // a is the minimum\n        end else begin\n          min = d; // d is the minimum\n        end\n      end else begin\n        if (c < d) begin\n          min = c; // c is the minimum\n        end else begin\n          min = d; // d is the minimum\n        end\n      end\n    end else begin\n      if (b < c) begin\n        if (b < d) begin\n          min = b; // b is the minimum\n        end else begin\n          min = d; // d is the minimum\n        end\n      end else begin\n        if (c < d) begin\n          min = c; // c is the minimum\n        end else begin\n          min = d; // d is the minimum\n        end\n      end\n    end\n  end\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "conwaylife",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input load,\n  input [255:0] data,\n  output reg [255:0] q\n);\n    reg [255:0] current_state;\n  reg [255:0] next_state;\n\n  // Initialize the current state to 0\n  initial begin\n    current_state = 256'b0;\n  end\n\n  // Update the current state on the rising edge of the clock\n  always @(posedge clk) begin\n    if (load) begin\n      current_state <= data; // Load the input data\n    end else begin\n      current_state <= next_state; // Update to the next state\n    end\n  end\n\n  // Calculate the next state based on the current state\n  always @(*) begin\n    next_state = 256'b0; // Initialize next state\n    for (integer i = 0; i < 256; i = i + 1) begin\n      // Calculate the number of neighbors for each cell\n      integer neighbors = 0;\n      for (integer j = -1; j <= 1; j = j + 1) begin\n        for (integer k = -1; k <= 1; k = k + 1) begin\n          integer row = (i / 16) + j;\n          integer col = (i % 16) + k;\n          if (row < 0) row = 15;\n          if (row > 15) row = 0;\n          if (col < 0) col = 15;\n          if (col > 15) col = 0;\n          neighbors = neighbors + current_state[(row * 16) + col];\n        end\n      end\n      // Apply the rules to determine the next state\n      if (neighbors == 2) begin\n        next_state[i] = current_state[i]; // Remain in the same state\n      end else if (neighbors == 3) begin\n        next_state[i] = 1'b1; // Become alive\n      end else begin\n        next_state[i] = 1'b0; // Become dead\n      end\n    end\n  end\n\n  // Output the current state\n  assign q = current_state;\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "count10",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input reset,\n  output reg [3:0] q\n);\n    // Sequential logic to implement the decade counter\n  always @(posedge clk) begin\n    if (reset) begin\n      q <= 4'b0000; // Reset the counter to 0\n    end else if (q == 4'b1001) begin\n      q <= 4'b0000; // Reset to 0 after reaching 9\n    end else begin\n      q <= q + 1; // Increment the counter\n    end\n  end\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "count15",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input reset,\n  output reg [3:0] q\n);\n    // Synchronous reset and counter logic\n  always @(posedge clk) begin\n    if (reset) begin\n      q <= 4'b0000; // Reset counter to 0\n    end else begin\n      q <= q + 1; // Increment counter\n    end\n  end\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "count1to10",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input reset,\n  output reg [3:0] q\n);\n    // Sequential logic to implement a decade counter\n  always @(posedge clk) begin\n    if (reset) begin\n      q <= 4'b0001; // Reset counter to 1\n    end else if (q == 4'b1010) begin\n      q <= 4'b0001; // Reset counter to 1 after reaching 10\n    end else begin\n      q <= q + 1; // Increment counter\n    end\n  end\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "countbcd",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input reset,\n  output [3:1] ena,\n  output reg [15:0] q\n);\n    reg [3:0] units;\n  reg [3:0] tens;\n  reg [3:0] hundreds;\n  reg [3:0] thousands;\n\n  always @(posedge clk) begin\n    if (reset) begin\n      units <= 4'b0000;\n      tens <= 4'b0000;\n      hundreds <= 4'b0000;\n      thousands <= 4'b0000;\n      q <= 16'b0000000000000000;\n    end else begin\n      // Increment units\n      if (units == 4'b1001) begin\n        units <= 4'b0000;\n        ena[1] <= 1'b1; // Enable tens\n      end else begin\n        units <= units + 1;\n        ena[1] <= 1'b0;\n      end\n\n      // Increment tens\n      if (tens == 4'b1001 && ena[1]) begin\n        tens <= 4'b0000;\n        ena[2] <= 1'b1; // Enable hundreds\n      end else if (ena[1]) begin\n        tens <= tens + 1;\n        ena[2] <= 1'b0;\n      end\n\n      // Increment hundreds\n      if (hundreds == 4'b1001 && ena[2]) begin\n        hundreds <= 4'b0000;\n        ena[3] <= 1'b1; // Enable thousands\n      end else if (ena[2]) begin\n        hundreds <= hundreds + 1;\n        ena[3] <= 1'b0;\n      end\n\n      // Increment thousands\n      if (thousands == 4'b1001 && ena[3]) begin\n        thousands <= 4'b0000;\n      end else if (ena[3]) begin\n        thousands <= thousands + 1;\n      end\n\n      // Update output\n      q <= {thousands, hundreds, tens, units};\n    end\n  end\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "counter_2bc",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input areset,\n  input train_valid,\n  input train_taken,\n  output logic [1:0] state\n);\n    // Asynchronous reset and counter logic\n  always_ff @(posedge clk or posedge areset) begin\n    if (areset) begin\n      state <= 2'b01; // Set state to 01 on reset\n    end else if (train_valid) begin\n      if (train_taken) begin\n        if (state < 2'b11) // Check if counter can increment\n          state <= state + 1;\n      end else begin\n        if (state > 2'b00) // Check if counter can decrement\n          state <= state - 1;\n      end\n    end\n  end\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "countslow",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input slowena,\n  input reset,\n  output reg [3:0] q\n);\n    // Sequential logic to implement the decade counter\n  always @(posedge clk) begin\n    if (reset) begin\n      q <= 4'b0000; // Reset the counter to 0\n    end else if (slowena) begin\n      if (q == 4'b1001) begin\n        q <= 4'b0000; // Reset to 0 after reaching 9\n      end else begin\n        q <= q + 1; // Increment the counter\n      end\n    end\n  end\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "count_clock",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input reset,\n  input ena,\n  output reg pm,\n  output reg [7:0] hh,\n  output reg [7:0] mm,\n  output reg [7:0] ss\n);\n    reg [5:0] count;\n  reg [1:0] state;\n\n  // State machine states\n  localparam IDLE = 2'b00,\n             HOUR = 2'b01,\n             MINUTE = 2'b10,\n             SECOND = 2'b11;\n\n  always @(posedge clk) begin\n    if (reset) begin\n      count <= 0;\n      state <= IDLE;\n      pm <= 0;\n      hh <= 8'b00110000; // 12\n      mm <= 8'b00000000;\n      ss <= 8'b00000000;\n    end else if (ena) begin\n      case (state)\n        IDLE: begin\n          count <= 0;\n          state <= HOUR;\n        end\n        HOUR: begin\n          if (count == 0) begin\n            hh <= (hh == 8'b00110000) ? 8'b00110000 : hh + 1;\n            pm <= (hh >= 8'b00110000) ? 1 : 0;\n            count <= 1;\n          end else begin\n            count <= 0;\n            state <= MINUTE;\n          end\n        end\n        MINUTE: begin\n          if (count == 0) begin\n            mm <= (mm == 8'b00000000) ? 8'b00000000 : mm + 1;\n            count <= 1;\n          end else begin\n            count <= 0;\n            state <= SECOND;\n          end\n        end\n        SECOND: begin\n          if (count == 0) begin\n            ss <= (ss == 8'b00000000) ? 8'b00000000 : ss + 1;\n            count <= 1;\n          end else begin\n            count <= 0;\n            state <= HOUR;\n          end\n        end\n      endcase\n    end\n  end\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "dff",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input d,\n  output reg q\n);\n    // D flip-flop behavior on the positive edge of the clock\n  always @(posedge clk) begin\n    q <= d;\n  end\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "dff16e",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input resetn,\n  input [1:0] byteena,\n  input [15:0] d,\n  output reg [15:0] q\n);\n    // Internal register to hold the current state of the flip-flops\n  reg [15:0] q_reg;\n\n  // Synchronous reset and updating logic\n  always @(posedge clk) begin\n    if (!resetn) begin\n      q_reg <= 16'b0; // Reset the register to 0\n    end else begin\n      // Update the register based on byteena signals\n      if (byteena[1]) begin\n        q_reg[15:8] <= d[15:8]; // Update upper byte\n      end\n      if (byteena[0]) begin\n        q_reg[7:0] <= d[7:0]; // Update lower byte\n      end\n    end\n  end\n\n  // Assign the internal register to the output\n  assign q = q_reg;\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "dff8",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input [7:0] d,\n  output reg [7:0] q\n);\n    // Internal register to hold the output of the D flip-flops\n  reg [7:0] q_reg;\n\n  // D flip-flops triggered by the positive edge of the clock\n  always @(posedge clk) begin\n    q_reg <= d;\n  end\n\n  // Assign the output of the flip-flops to the output port\n  assign q = q_reg;\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "dff8ar",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input [7:0] d,\n  input areset,\n  output reg [7:0] q\n);\n    // Asynchronous reset and D flip-flop behavior\n  always @(posedge clk or posedge areset) begin\n    if (areset) begin\n      q <= 8'b0;  // Reset output to 0 on active-high reset\n    end else begin\n      q <= d;     // Capture input d on clock edge\n    end\n  end\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "dff8p",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input [7:0] d,\n  input reset,\n  output reg [7:0] q\n);\n    reg [7:0] dff [0:7]; // Array of 8 D flip-flops\n\n  // Synchronous reset and D flip-flop behavior\n  always @(negedge clk) begin\n    if (reset) begin\n      // Reset all D flip-flops to 0x34\n      dff[0] <= 8'h34;\n      dff[1] <= 8'h34;\n      dff[2] <= 8'h34;\n      dff[3] <= 8'h34;\n      dff[4] <= 8'h34;\n      dff[5] <= 8'h34;\n      dff[6] <= 8'h34;\n      dff[7] <= 8'h34;\n    end else begin\n      // Update D flip-flops with input d\n      dff[0] <= d;\n      dff[1] <= dff[0];\n      dff[2] <= dff[1];\n      dff[3] <= dff[2];\n      dff[4] <= dff[3];\n      dff[5] <= dff[4];\n      dff[6] <= dff[5];\n      dff[7] <= dff[6];\n    end\n  end\n\n  // Output the value of the last D flip-flop\n  always @(*) begin\n    q = dff[7];\n  end\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "dff8r",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input [7:0] d,\n  input reset,\n  output reg [7:0] q\n);\n    // Synchronous reset flip-flop\n  always @(posedge clk) begin\n    if (reset) begin\n      q <= 8'b0; // Reset output to 0\n    end else begin\n      q <= d; // Update output with input data\n    end\n  end\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "dualedge",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input d,\n  output reg q\n);\n    reg q_temp;\n\n  // On the rising edge of the clock, capture the data\n  always @(posedge clk) begin\n    q_temp <= d;\n  end\n\n  // On the falling edge of the clock, update the output\n  always @(negedge clk) begin\n    q <= q_temp;\n  end\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "ece241_2013_q12",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input enable,\n  input S,\n  input A,\n  input B,\n  input C,\n  output reg Z\n);\n    reg [7:0] shift_reg;\n\n  // Shift register logic: shift in S on the rising edge of clk when enabled\n  always @(posedge clk) begin\n    if (enable) begin\n      shift_reg <= {shift_reg[6:0], S}; // Shift left and insert S\n    end\n  end\n\n  // Multiplexer logic: select output based on A, B, and C\n  always @(*) begin\n    case ({A, B, C})\n      3'b000: Z = shift_reg[0];\n      3'b001: Z = shift_reg[1];\n      3'b010: Z = shift_reg[2];\n      3'b011: Z = shift_reg[3];\n      3'b100: Z = shift_reg[4];\n      3'b101: Z = shift_reg[5];\n      3'b110: Z = shift_reg[6];\n      3'b111: Z = shift_reg[7];\n      default: Z = 1'b0; // Default case to avoid latches\n    endcase\n  end\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "ece241_2013_q2",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input a,\n  input b,\n  input c,\n  input d,\n  output out_sop,\n  output out_pos\n);\n    \n  // Intermediate wires for the outputs\n  wire w1, w2, w3, w4, w5, w6, w7, w8, w9, w10, w11, w12, w13, w14, w15, w16, w17, w18, w19, w20, w21, w22, w23, w24, w25, w26, w27, w28, w29, w30, w31, w32, w33, w34, w35, w36, w37, w38, w39, w40, w41, w42, w43, w44, w45, w46, w47, w48, w49, w50, w51, w52, w53, w54, w55, w56, w57, w58, w59, w60, w61, w62, w63, w64, w65, w66, w67, w68, w69, w70, w71, w72, w73, w74, w75, w76, w77, w78, w79, w80, w81, w82, w83, w84, w85, w86, w87, w88, w89, w90, w91, w92, w93, w94, w95, w96, w97, w98, w99, w100, w101, w102, w103, w104, w105, w106, w107, w108, w109, w110, w111, w112, w113, w114, w115, w116, w117, w118, w119, w120, w121, w122",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "ece241_2013_q4",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input reset,\n  input [2:0] s,\n  output reg fr2,\n  output reg fr1,\n  output reg fr0,\n  output reg dfr\n);\n    \n  reg [1:0] state;\n  reg [1:0] next_state;\n\n  // State encoding: 00 - low, 01 - rising, 10 - falling, 11 - high\n  parameter LOW = 2'b00, RISING = 2'b01, FALLING = 2'b10, HIGH = 2'b11;\n\n  // Synchronous reset and state transition logic\n  always @(posedge clk) begin\n    if (reset) begin\n      state <= LOW;\n      fr2 <= 1'b1;\n      fr1 <= 1'b1;\n      fr0 <= 1'b1;\n      dfr <= 1'b1;\n    end else begin\n      state <= next_state;\n    end\n  end\n\n  // State transition logic based on sensor readings\n  always @(*) begin\n    case (state)\n      LOW: begin\n        if (s[0] && s[1] && s[2]) begin\n          next_state = RISING;\n        end else begin\n          next_state = LOW;\n        end\n      end\n      RISING: begin\n        if (s[0] && s[1] && s[2]) begin\n          next_state = HIGH;\n        end else if (s[0] && s[1]) begin\n          next_state = RISING;\n        end else if (s[0]) begin\n          next_state = FALLING;\n        end else begin\n          next_state = LOW;\n        end\n      end\n      FALLING: begin\n        if (s[0] && s[1] && s[2]) begin\n          next_state = LOW;\n        end else if (s[0] && s[1]) begin\n          next_state = FALLING;\n        end else if (s[0]) begin\n          next_state = LOW;\n        end else begin\n          next_state = LOW;\n        end\n      end\n      HIGH: begin\n        if (s[0] && s[1] && s[2]) begin\n          next_state = HIGH;\n        end else if (s[0] && s[1]) begin\n          next",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "ece241_2013_q7",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input j,\n  input k,\n  output reg Q\n);\n    reg Qold;\n\n  always @(posedge clk) begin\n    if (j == 1 && k == 0) begin\n      Qold <= 1;\n    end else if (j == 0 && k == 1) begin\n      Qold <= 0;\n    end else if (j == 1 && k == 1) begin\n      Qold <= ~Qold;\n    end\n    // If J and K are both 0, Qold remains unchanged\n  end\n\n  assign Q = Qold;\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "ece241_2013_q8",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input aresetn,\n  input x,\n  output reg z\n);\n    // Define the states of the FSM\n  parameter S0 = 2'b00, S1 = 2'b01, S2 = 2'b10;\n  reg [1:0] state, next_state;\n\n  // Sequential logic for state transition\n  always @(posedge clk or negedge aresetn) begin\n    if (!aresetn) begin\n      state <= S0;  // Reset state\n      z <= 1'b0;    // Reset output\n    end else begin\n      state <= next_state;\n    end\n  end\n\n  // Combinational logic for next state and output\n  always @(*) begin\n    case (state)\n      S0: begin\n        if (x) begin\n          next_state = S1;\n          z = 1'b0;\n        end else begin\n          next_state = S0;\n          z = 1'b0;\n        end\n      end\n      S1: begin\n        if (x) begin\n          next_state = S2;\n          z = 1'b0;\n        end else begin\n          next_state = S0;\n          z = 1'b0;\n        end\n      end\n      S2: begin\n        if (x) begin\n          next_state = S0;\n          z = 1'b1;  // Output is high when \"101\" is detected\n        end else begin\n          next_state = S0;\n          z = 1'b0;\n        end\n      end\n      default: begin\n        next_state = S0;\n        z = 1'b0;\n      end\n    endcase\n  end\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "ece241_2014_q1c",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input [7:0] a,\n  input [7:0] b,\n  output [7:0] s,\n  output overflow\n);\n    wire [8:0] sum;\n  wire [7:0] s_temp;\n\n  // Calculate the sum of a and b, including the carry bit\n  assign sum = {1'b0, a} + {1'b0, b};\n\n  // Assign the lower 8 bits of the sum to s\n  assign s_temp = sum[7:0];\n  assign s = s_temp;\n\n  // Determine overflow by checking the sign of the sum\n  assign overflow = (a[7] == b[7]) && (a[7] != s_temp[7]);\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "ece241_2014_q3",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input c,\n  input d,\n  output [3:0] mux_in\n);\n    // Internal signals for 2-to-1 multiplexers\n  wire mux_in_0, mux_in_1, mux_in_2, mux_in_3;\n\n  // 2-to-1 multiplexers to create the mux_in signals\n  assign mux_in_0 = c;\n  assign mux_in_1 = d;\n  assign mux_in_2 = c;\n  assign mux_in_3 = d;\n\n  // 4-to-1 multiplexer to select the appropriate input based on a and b\n  assign mux_in[0] = (c & ~d) ? mux_in_0 : mux_in_1;\n  assign mux_in[1] = (c & d) ? mux_in_2 : mux_in_3;\n  assign mux_in[2] = (c & ~d) ? mux_in_2 : mux_in_3;\n  assign mux_in[3] = (c & d) ? mux_in_0 : mux_in_1;\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "ece241_2014_q4",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input x,\n  output z\n);\n    reg [2:0] flip_flop_out;\n  wire [2:0] gate_out;\n\n  // Instantiate the three gates\n  xor_gate xor_gate_inst (\n    .a(x),\n    .b(flip_flop_out[0]),\n    .y(gate_out[0])\n  );\n\n  and_gate and_gate_inst (\n    .a(x),\n    .b(~flip_flop_out[1]),\n    .y(gate_out[1])\n  );\n\n  or_gate or_gate_inst (\n    .a(x),\n    .b(~flip_flop_out[2]),\n    .y(gate_out[2])\n  );\n\n  // Instantiate the three flip-flops\n  always @(posedge clk) begin\n    flip_flop_out <= {flip_flop_out[1:0], gate_out};\n  end\n\n  // Instantiate the NOR gate\n  nor_gate nor_gate_inst (\n    .a(gate_out[0]),\n    .b(gate_out[1]),\n    .c(gate_out[2]),\n    .y(z)\n  );\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "ece241_2014_q5a",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input areset,\n  input x,\n  output z\n);\n    \n  reg [3:0] state;\n  reg [3:0] count;\n  reg [3:0] twos_comp;\n  reg [3:0] input_reg;\n\n  // State encoding\n  localparam S0 = 4'b0000;\n  localparam S1 = 4'b0001;\n  localparam S2 = 4'b0010;\n  localparam S3 = 4'b0011;\n  localparam S4 = 4'b0100;\n  localparam S5 = 4'b0101;\n  localparam S6 = 4'b0110;\n  localparam S7 = 4'b0111;\n  localparam S8 = 4'b1000;\n  localparam S9 = 4'b1001;\n  localparam S10 = 4'b1010;\n  localparam S11 = 4'b1011;\n  localparam S12 = 4'b1100;\n  localparam S13 = 4'b1101;\n  localparam S14 = 4'b1110;\n  localparam S15 = 4'b1111;\n\n  // State transition and output logic\n  always @(posedge clk or posedge areset) begin\n    if (areset) begin\n      state <= S0;\n      count <= 4'b0000;\n      twos_comp <= 4'b0000;\n      input_reg <= 4'b0000;\n    end else begin\n      case (state)\n        S0: begin\n          if (x) begin\n            input_reg[0] <= x;\n            count <= count + 1;\n            state <= S1;\n          end\n        end\n        S1: begin\n          if (x) begin\n            input_reg[1] <= x;\n            count <= count + 1;\n            state <= S2;\n          end\n        end\n        S2: begin\n          if (x) begin\n",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "ece241_2014_q5b",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input areset,\n  input x,\n  output z\n);\n    // State encoding using one-hot encoding\n  parameter A = 2'b01;\n  parameter B = 2'b10;\n\n  reg [1:0] state, next_state;\n\n  // Sequential logic for state transition\n  always @(posedge clk or posedge areset) begin\n    if (areset) begin\n      state <= A;  // Reset to state A\n    end else begin\n      state <= next_state;\n    end\n  end\n\n  // Combinational logic for next state and output\n  always @(*) begin\n    case (state)\n      A: begin\n        if (x) begin\n          next_state = B;  // Transition to B\n          z = 1;          // Set z to 1\n        end else begin\n          next_state = A;  // Remain in A\n          z = 0;          // Set z to 0\n        end\n      end\n      B: begin\n        if (x) begin\n          next_state = B;  // Remain in B\n          z = 0;          // Set z to 0\n        end else begin\n          next_state = B;  // Remain in B\n          z = 1;          // Set z to 1\n        end\n      end\n      default: begin\n        next_state = A;  // Default to state A\n        z = 0;          // Set z to 0\n      end\n    endcase\n  end\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "edgecapture",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input reset,\n  input [31:0] in,\n  output reg [31:0] out\n);\n    reg [31:0] prev_in;\n\n  always @(posedge clk) begin\n    if (reset) begin\n      out <= 32'b0; // Reset output to 0\n      prev_in <= 32'b0; // Reset previous input\n    end else begin\n      // Check for falling edges of input bits\n      out <= (in & ~prev_in); // Set output bits to 1 on falling edges\n      prev_in <= in; // Update previous input\n    end\n  end\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "edgedetect",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input [7:0] in,\n  output reg [7:0] pedge\n);\n    reg [7:0] prev_in;\n\n  always @(posedge clk) begin\n    // Detect positive edge of each bit\n    pedge <= (in & ~prev_in);\n    prev_in <= in; // Update previous input\n  end\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "edgedetect2",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input [7:0] in,\n  output reg [7:0] anyedge\n);\n    reg [7:0] prev_in;\n\n  always @(posedge clk) begin\n    // Detect any edge in the input signal\n    anyedge <= (in ^ prev_in);\n    // Update previous input value\n    prev_in <= in;\n  end\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "fadd",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input a,\n  input b,\n  input cin,\n  output cout,\n  output sum\n);\n    // Full adder logic\n  assign sum = a ^ b ^ cin;  // Sum is the XOR of inputs\n  assign cout = (a & b) | (a & cin) | (b & cin);  // Carry-out is the OR of all possible combinations\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "fsm1",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input in,\n  input areset,\n  output out\n);\n    // State encoding\n  parameter A = 1'b0;\n  parameter B = 1'b1;\n\n  // State register\n  reg [1:0] state;\n\n  // Output register\n  reg out_reg;\n\n  // State transition and output logic\n  always @(posedge clk or posedge areset) begin\n    if (areset) begin\n      state <= B; // Reset to state B\n      out_reg <= 1'b0;\n    end else begin\n      case (state)\n        A: begin\n          if (in) begin\n            state <= B;\n            out_reg <= 1'b1;\n          end else begin\n            state <= A;\n            out_reg <= 1'b0;\n          end\n        end\n        B: begin\n          if (in) begin\n            state <= A;\n            out_reg <= 1'b0;\n          end else begin\n            state <= B;\n            out_reg <= 1'b1;\n          end\n        end\n      endcase\n    end\n  end\n\n  // Output assignment\n  assign out = out_reg;\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "fsm1s",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input in,\n  input reset,\n  output out\n);\n    // Define the states\n  parameter A = 1'b0;\n  parameter B = 1'b1;\n\n  // Define the current state and next state\n  reg [1:0] state, next_state;\n\n  // Define the output\n  reg out_reg;\n\n  // State transition on clock edge\n  always @(posedge clk) begin\n    if (reset) begin\n      state <= A; // Reset to state A\n    end else begin\n      state <= next_state; // Update state\n    end\n  end\n\n  // Next state logic based on current state and input\n  always @(*) begin\n    case (state)\n      A: begin\n        if (in) begin\n          next_state = A; // Remain in A if input is 1\n        end else begin\n          next_state = B; // Transition to B if input is 0\n        end\n      end\n      B: begin\n        if (in) begin\n          next_state = B; // Remain in B if input is 1\n        end else begin\n          next_state = A; // Transition to A if input is 0\n        end\n      end\n      default: next_state = A; // Default to state A\n    endcase\n  end\n\n  // Output logic based on current state\n  always @(*) begin\n    case (state)\n      A: out_reg = 1'b0; // Output 0 in state A\n      B: out_reg = 1'b1; // Output 1 in state B\n      default: out_reg = 1'b0; // Default output\n    endcase\n  end\n\n  // Assign output\n  assign out = out_reg;\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "fsm2",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input j,\n  input k,\n  input areset,\n  output out\n);\n    // State encoding\n  parameter OFF = 1'b0;\n  parameter ON = 1'b1;\n\n  // State register\n  reg state;\n\n  // Output register\n  reg out_reg;\n\n  // Asynchronous reset and state transition logic\n  always @(posedge clk or posedge areset) begin\n    if (areset) begin\n      state <= OFF;\n      out_reg <= 1'b0;\n    end else begin\n      case (state)\n        OFF: begin\n          if (j) begin\n            state <= ON;\n            out_reg <= 1'b1;\n          end\n        end\n        ON: begin\n          if (k) begin\n            state <= OFF;\n            out_reg <= 1'b0;\n          end\n        end\n      endcase\n    end\n  end\n\n  // Output assignment\n  assign out = out_reg;\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "fsm2s",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input j,\n  input k,\n  input reset,\n  output out\n);\n    // State encoding\n  parameter OFF = 1'b0;\n  parameter ON = 1'b1;\n\n  // State register\n  reg state;\n\n  // Output register\n  reg out_reg;\n\n  // Synchronous reset and state transition logic\n  always @(posedge clk) begin\n    if (reset) begin\n      state <= OFF;\n      out_reg <= 1'b0;\n    end else begin\n      case (state)\n        OFF: begin\n          if (j) begin\n            state <= ON;\n            out_reg <= 1'b1;\n          end\n        end\n        ON: begin\n          if (k) begin\n            state <= OFF;\n            out_reg <= 1'b0;\n          end\n        end\n      endcase\n    end\n  end\n\n  // Output assignment\n  assign out = out_reg;\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "fsm3",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input in,\n  input areset,\n  output out\n);\n    // State encoding\n  parameter A = 2'b00;\n  parameter B = 2'b01;\n  parameter C = 2'b10;\n  parameter D = 2'b11;\n\n  // State register\n  reg [1:0] state, next_state;\n\n  // Output register\n  reg out_reg;\n\n  // State transition and output logic\n  always @(posedge clk or posedge areset) begin\n    if (areset) begin\n      state <= A;\n      out_reg <= 0;\n    end else begin\n      state <= next_state;\n    end\n  end\n\n  // Next state logic\n  always @(*) begin\n    case (state)\n      A: next_state = in ? B : A;\n      B: next_state = in ? B : C;\n      C: next_state = in ? D : A;\n      D: next_state = in ? B : C;\n      default: next_state = A;\n    endcase\n  end\n\n  // Output logic\n  always @(*) begin\n    case (state)\n      A: out_reg = 0;\n      B: out_reg = 0;\n      C: out_reg = 0;\n      D: out_reg = 1;\n      default: out_reg = 0;\n    endcase\n  end\n\n  // Output assignment\n  assign out = out_reg;\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "fsm3comb",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input in,\n  input [1:0] state,\n  output reg [1:0] next_state,\n  output out\n);\n    // Combinational logic for next state and output based on current state and input\n  always @(*) begin\n    case (state)\n      2'b00: begin\n        if (in) begin\n          next_state = 2'b00;\n          out = 1'b0;\n        end else begin\n          next_state = 2'b01;\n          out = 1'b0;\n        end\n      end\n      2'b01: begin\n        if (in) begin\n          next_state = 2'b10;\n          out = 1'b0;\n        end else begin\n          next_state = 2'b01;\n          out = 1'b0;\n        end\n      end\n      2'b10: begin\n        if (in) begin\n          next_state = 2'b00;\n          out = 1'b0;\n        end else begin\n          next_state = 2'b11;\n          out = 1'b0;\n        end\n      end\n      2'b11: begin\n        if (in) begin\n          next_state = 2'b10;\n          out = 1'b0;\n        end else begin\n          next_state = 2'b01;\n          out = 1'b1;\n        end\n      end\n      default: begin\n        next_state = 2'b00;\n        out = 1'b0;\n      end\n    endcase\n  end\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "fsm3onehot",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input in,\n  input [3:0] state,\n  output reg [3:0] next_state,\n  output out\n);\n    // State transition logic using one-hot encoding\n  always @(*) begin\n    case (state)\n      4'b0001: next_state = in ? 4'b0010 : 4'b0001; // S1 to S2\n      4'b0010: next_state = in ? 4'b0100 : 4'b0001; // S2 to S3\n      4'b0100: next_state = in ? 4'b1000 : 4'b0001; // S3 to S4\n      4'b1000: next_state = in ? 4'b0001 : 4'b0001; // S4 to S1\n      default: next_state = 4'b0001; // Default to S1\n    endcase\n  end\n\n  // Output logic based on current state\n  assign out = (state == 4'b0001) || (state == 4'b0010) || (state == 4'b0100) || (state == 4'b1000);\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "fsm3s",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input in,\n  input reset,\n  output out\n);\n    // State encoding\n  parameter A = 2'b00;\n  parameter B = 2'b01;\n  parameter C = 2'b10;\n  parameter D = 2'b11;\n\n  // State register\n  reg [1:0] state, next_state;\n\n  // Output register\n  reg out_reg;\n\n  // State transition logic\n  always @(posedge clk or posedge reset) begin\n    if (reset) begin\n      state <= A;\n      out_reg <= 0;\n    end else begin\n      state <= next_state;\n    end\n  end\n\n  // Next state logic\n  always @(*) begin\n    case (state)\n      A: next_state = in ? B : A;\n      B: next_state = in ? B : C;\n      C: next_state = in ? D : A;\n      D: next_state = in ? B : C;\n      default: next_state = A;\n    endcase\n  end\n\n  // Output logic\n  always @(*) begin\n    case (state)\n      A: out_reg = 0;\n      B: out_reg = 0;\n      C: out_reg = 0;\n      D: out_reg = 1;\n      default: out_reg = 0;\n    endcase\n  end\n\n  // Output assignment\n  assign out = out_reg;\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "fsm_hdlc",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input reset,\n  input in,\n  output disc,\n  output flag,\n  output err\n);\n    \n  // State encoding\n  parameter S0 = 2'b00, S1 = 2'b01, S2 = 2'b10, S3 = 2'b11;\n  reg [1:0] state, next_state;\n  reg [2:0] count;\n\n  // Output signals\n  reg disc_reg, flag_reg, err_reg;\n\n  // Sequential logic for state transition\n  always @(posedge clk) begin\n    if (reset) begin\n      state <= S0;\n      count <= 3'b000;\n      disc_reg <= 0;\n      flag_reg <= 0;\n      err_reg <= 0;\n    end else begin\n      state <= next_state;\n      count <= count + 1;\n    end\n  end\n\n  // Combinational logic for next state and output\n  always @(*) begin\n    // Default values\n    next_state = state;\n    disc_reg = 0;\n    flag_reg = 0;\n    err_reg = 0;\n\n    case (state)\n      S0: begin\n        if (in) begin\n          count = 3'b001;\n          next_state = S1;\n        end else begin\n          count = 3'b000;\n          next_state = S0;\n        end\n      end\n      S1: begin\n        if (in) begin\n          count = count + 1;\n          if (count == 3'b011) begin\n            next_state = S2;\n          end else begin\n            next_state = S1;\n          end\n        end else begin\n          count = 3'b000;\n          next_state = S0;\n        end\n      end\n      S2: begin\n        if (in) begin\n          count = count + 1;\n          if (count == 3'b100) begin\n            next_state = S3;\n          end else begin\n            next_state = S2;\n          end\n        end else begin\n          count = 3'b000;\n          next_state = S0;\n        end\n",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "fsm_onehot",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input in,\n  input [9:0] state,\n  output [9:0] next_state,\n  output out1,\n  output out2\n);\n    \n  // State encoding in one-hot encoding\n  localparam S0 = 10'b0000000001;\n  localparam S1 = 10'b0000000010;\n  localparam S2 = 10'b0000000100;\n  localparam S3 = 10'b0000001000;\n  localparam S4 = 10'b0000010000;\n  localparam S5 = 10'b0000100000;\n  localparam S6 = 10'b0001000000;\n  localparam S7 = 10'b0010000000;\n  localparam S8 = 10'b0100000000;\n  localparam S9 = 10'b1000000000;\n\n  // Output logic based on current state and input\n  assign out1 = (state == S0) ? 1'b0 : 1'b1;\n  assign out2 = (state == S1) ? 1'b0 : 1'b1;\n\n  // Next state logic based on current state and input\n  assign next_state = (state == S0) ? (in ? S1 : S0) :\n                      (state == S1) ? (in ? S2 : S1) :\n                      (state == S2) ? (in ? S3 : S2) :\n                      (state == S3) ? (in ? S4 : S3) :\n                      (state == S4) ? (in ? S5 : S4) :\n                      (state == S5) ? (in ? S6 : S5) :\n                      (state == S6) ? (in ? S7 : S6) :\n                      (state == S7) ? (in ? S8 : S7) :\n                      (state == S8) ? (in ? S9 : S8) :\n                      (state == S9) ? (in ? S0 : S9) :\n                     ",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "fsm_ps2",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input [7:0] in,\n  input reset,\n  output done\n);\n    reg [1:0] state;\n  reg [1:0] count;\n\n  // State encoding\n  localparam IDLE = 2'b00;\n  localparam WAIT_FOR_MSG = 2'b01;\n  localparam WAIT_FOR_MSG_END = 2'b10;\n\n  // State machine logic\n  always @(posedge clk) begin\n    if (reset) begin\n      state <= IDLE;\n      count <= 2'b00;\n    end else begin\n      case (state)\n        IDLE: begin\n          if (in[3] == 1) begin\n            state <= WAIT_FOR_MSG;\n            count <= 2'b01;\n          end\n        end\n        WAIT_FOR_MSG: begin\n          if (in[3] == 1) begin\n            count <= count + 1;\n            if (count == 2'b11) begin\n              state <= WAIT_FOR_MSG_END;\n            end\n          end else begin\n            state <= IDLE;\n            count <= 2'b00;\n          end\n        end\n        WAIT_FOR_MSG_END: begin\n          if (in[3] == 0) begin\n            state <= IDLE;\n            count <= 2'b00;\n          end\n        end\n      endcase\n    end\n  end\n\n  // Output logic\n  assign done = (state == WAIT_FOR_MSG_END);\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "fsm_ps2data",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input [7:0] in,\n  input reset,\n  output [23:0] out_bytes,\n  output done\n);\n    reg [2:0] state;\n  reg [2:0] count;\n  reg [23:0] message;\n  reg done_reg;\n\n  // State encoding\n  localparam IDLE = 3'b000,\n             WAIT = 3'b001,\n             COUNT = 3'b010,\n             DONE = 3'b011;\n\n  // State machine\n  always @(posedge clk or posedge reset) begin\n    if (reset) begin\n      state <= IDLE;\n      count <= 3'b000;\n      message <= 24'b0;\n      done_reg <= 1'b0;\n    end else begin\n      case (state)\n        IDLE: begin\n          if (in[3]) begin\n            state <= WAIT;\n            count <= 3'b001;\n            message <= {in, 16'b0};\n          end\n        end\n        WAIT: begin\n          if (in[3]) begin\n            state <= COUNT;\n            count <= 3'b001;\n            message <= {in, message[23:8]};\n          end\n        end\n        COUNT: begin\n          if (in[3]) begin\n            count <= count + 1;\n            message <= {in, message[23:8]};\n            if (count == 3'b011) begin\n              state <= DONE;\n              done_reg <= 1'b1;\n            end\n          end else begin\n            state <= IDLE;\n            count <= 3'b000;\n            message <= 24'b0;\n          end\n        end\n        DONE: begin\n          done_reg <= 1'b0;\n          state <= IDLE;\n        end\n      endcase\n    end\n  end\n\n  // Outputs\n  assign out_bytes = message;\n  assign done = done_reg;\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "fsm_serial",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input in,\n  input reset,\n  output done\n);\n    // State encoding\n  parameter IDLE = 2'b00;\n  parameter START = 2'b01;\n  parameter DATA = 2'b10;\n  parameter STOP = 2'b11;\n\n  // State register\n  reg [1:0] state;\n  reg [7:0] data;\n  reg [2:0] bit_count;\n  reg done_reg;\n\n  // Output assignment\n  assign done = done_reg;\n\n  // State machine\n  always @(posedge clk) begin\n    if (reset) begin\n      state <= IDLE;\n      data <= 8'b0;\n      bit_count <= 3'b0;\n      done_reg <= 1'b0;\n    end else begin\n      case (state)\n        IDLE: begin\n          if (in) begin\n            state <= START;\n            bit_count <= 3'b0;\n          end\n        end\n        START: begin\n          if (in) begin\n            state <= DATA;\n            data <= {data[6:0], in};\n            bit_count <= bit_count + 1;\n          end else begin\n            state <= IDLE;\n          end\n        end\n        DATA: begin\n          if (bit_count == 3'b111) begin\n            state <= STOP;\n          end else begin\n            data <= {data[6:0], in};\n            bit_count <= bit_count + 1;\n          end\n        end\n        STOP: begin\n          if (in) begin\n            state <= IDLE;\n            done_reg <= 1'b1;\n          end else begin\n            state <= IDLE;\n            done_reg <= 1'b0;\n          end\n        end\n      endcase\n    end\n  end\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "fsm_serialdata",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input in,\n  input reset,\n  output [7:0] out_byte,\n  output done\n);\n    \n  reg [7:0] data_reg;\n  reg [2:0] state_reg;\n  reg [3:0] bit_count_reg;\n  reg [1:0] bit_count_reg_2;\n  reg [1:0] bit_count_reg_3;\n  reg [1:0] bit_count_reg_4;\n  reg [1:0] bit_count_reg_5;\n  reg [1:0] bit_count_reg_6;\n  reg [1:0] bit_count_reg_7;\n  reg [1:0] bit_count_reg_8;\n  reg [1:0] bit_count_reg_9;\n  reg [1:0] bit_count_reg_10;\n  reg [1:0] bit_count_reg_11;\n  reg [1:0] bit_count_reg_12;\n  reg [1:0] bit_count_reg_13;\n  reg [1:0] bit_count_reg_14;\n  reg [1:0] bit_count_reg_15;\n  reg [1:0] bit_count_reg_16;\n  reg [1:0] bit_count_reg_17;\n  reg [1:0] bit_count_reg_18;\n  reg [1:0] bit_count_reg_19;\n  reg [1:0] bit_count_reg_20;\n  reg [1:0] bit_count_reg_21;\n  reg [1:0] bit_count_reg_22;\n  reg [1:0] bit_count_reg_23;\n  reg [1:0] bit_count_reg_24;\n  reg [1:0] bit_count_reg_25;\n  reg [1:0] bit_count_reg_26;\n  reg [1:0] bit_count_reg_27;\n  reg [1:0] bit_count_reg_28;\n  reg [1:0] bit_count_reg_29;\n  reg [1:",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "gates",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input a,\n  input b,\n  output out_and,\n  output out_or,\n  output out_xor,\n  output out_nand,\n  output out_nor,\n  output out_xnor,\n  output out_anotb\n);\n    // Combinational logic for the outputs\n  assign out_and = a & b;          // AND gate\n  assign out_or = a | b;           // OR gate\n  assign out_xor = a ^ b;          // XOR gate\n  assign out_nand = ~(a & b);      // NAND gate\n  assign out_nor = ~(a | b);       // NOR gate\n  assign out_xnor = ~(a ^ b);      // XNOR gate\n  assign out_anotb = a & ~b;       // AND NOT b\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "gates100",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input [99:0] in,\n  output out_and,\n  output out_or,\n  output out_xor\n);\n    // Assign outputs based on the given conditions\n  assign out_and = &in;  // AND gate output\n  assign out_or = |in;   // OR gate output\n  assign out_xor = ^in;  // XOR gate output\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "gates4",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input [3:0] in,\n  output out_and,\n  output out_or,\n  output out_xor\n);\n    // Assign outputs based on the logical operations of the input bits\n  assign out_and = &in;  // AND operation\n  assign out_or = |in;   // OR operation\n  assign out_xor = ^in;  // XOR operation\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "gatesv",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input  [3:0] in,\n  output [3:0] out_both,\n  output [3:0] out_any,\n  output [3:0] out_different\n);\n    // Assign out_both: 1 if both bits are 1, except for the last bit\n  assign out_both = (in & {1'b0, in[3:1]});\n\n  // Assign out_any: 1 if either bit is 1, except for the first bit\n  assign out_any = (in | {in[2:0], 1'b0});\n\n  // Assign out_different: 1 if the bits differ, wrapping around\n  assign out_different = (in ^ {in[3:1], in[0]});\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "gatesv100",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input  [99:0] in,\n  output [99:0] out_both,\n  output [99:0] out_any,\n  output [99:0] out_different\n);\n    // Internal signals to hold the left and right neighbors\n  wire [99:0] left_neighbor;\n  wire [99:0] right_neighbor;\n\n  // Generate left and right neighbors for circular processing\n  assign left_neighbor = {in[98:0], 1'b0}; // Left neighbor is the last bit\n  assign right_neighbor = {1'b0, in[99:1]}; // Right neighbor is the first bit\n\n  // Determine the output signals based on the input conditions\n  assign out_both = in & left_neighbor; // Both bits are 1\n  assign out_any = in | right_neighbor; // Any bit is 1\n  assign out_different = in ^ left_neighbor; // Current bit differs from left neighbor\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "gshare",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input areset,\n\n  input predict_valid,\n  input [6:0] predict_pc,\n  output predict_taken,\n  output [6:0] predict_history,\n\n  input train_valid,\n  input train_taken,\n  input train_mispredicted,\n  input [6:0] train_history,\n  input [6:0] train_pc\n);\n    \n  // Gshare branch predictor parameters\n  parameter GSHARE_HISTORY_WIDTH = 7;\n  parameter GSHARE_TABLE_SIZE = 128;\n  parameter GSHARE_COUNTER_WIDTH = 2;\n\n  // Gshare branch predictor internal signals\n  reg [GSHARE_HISTORY_WIDTH-1:0] history;\n  reg [GSHARE_TABLE_SIZE-1:0][GSHARE_COUNTER_WIDTH-1:0] pattern_table;\n  reg [GSHARE_HISTORY_WIDTH-1:0] history_next;\n  reg [GSHARE_TABLE_SIZE-1:0][GSHARE_COUNTER_WIDTH-1:0] pattern_table_next;\n\n  // Gshare branch predictor logic\n  always @(posedge clk or posedge areset) begin\n    if (areset) begin\n      history <= 0;\n      pattern_table <= 0;\n    end else begin\n      history <= history_next;\n      pattern_table <= pattern_table_next;\n    end\n  end\n\n  // Prediction logic\n  always @(*) begin\n    if (predict_valid) begin\n      predict_taken = pattern_table[predict_pc ^ history][1];\n      predict_history = history;\n    end else begin\n      predict_taken = 0;\n      predict_history = 0;\n    end\n  end\n\n  // Training logic\n  always @(*) begin\n    if (train_valid) begin\n      history_next = train_history;\n      pattern_table_next = pattern_table;\n      if (train_taken) begin\n        if (pattern_table[train_pc ^ history][1] < 3'b111) begin\n          pattern_table_next[train_pc ^ history][1] = pattern_table[train_pc ^ history][1] + 1;\n        end\n      end else begin\n        if (pattern_table[train_pc ^ history][1] > 0) begin\n          pattern_table_next[train_pc ^ history][1] = pattern_table[train_pc ^ history][1] - 1;\n        end\n      end\n    end else begin\n      history_next",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "hadd",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input a,\n  input b,\n  output sum,\n  output cout\n);\n    // Internal wires for the full adder\n  wire w1, w2, w3;\n\n  // Full adder logic\n  assign w1 = a ^ b;  // Sum of a and b\n  assign w2 = a & b;  // Carry out from a and b\n  assign w3 = w1 & w2; // Carry out from the sum\n\n  // Assign outputs\n  assign sum = w1;\n  assign cout = w3;\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "history_shift",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input areset,\n  input predict_valid,\n  input predict_taken,\n  output logic [31:0] predict_history,\n\n  input train_mispredicted,\n  input train_taken,\n  input [31:0] train_history\n);\n    // 32-bit global history register\n  reg [31:0] history;\n\n  // Asynchronous reset\n  always @(posedge clk or posedge areset) begin\n    if (areset) begin\n      history <= 32'b0;\n    end else begin\n      // Update history based on prediction and misprediction\n      if (predict_valid) begin\n        history <= {history[30:0], predict_taken};\n      end else if (train_mispredicted) begin\n        history <= {train_history, train_taken};\n      end\n    end\n  end\n\n  // Output the history register\n  assign predict_history = history;\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "kmap1",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input a,\n  input b,\n  input c,\n  output out\n);\n    // Logic for the output based on the Karnaugh map\n  assign out = (a & ~b & ~c) | (~a & b & ~c) | (~a & ~b & c) | (a & b & c);\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "kmap2",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input a,\n  input b,\n  input c,\n  input d,\n  output out\n);\n    // Intermediate wires to hold the results of AND operations\n  wire ab_and_cd00, ab_and_cd01, ab_and_cd11, ab_and_cd10;\n  wire not_a, not_b, not_c, not_d;\n\n  // Invert inputs a and b\n  not (not_a, a);\n  not (not_b, b);\n\n  // AND operations for the Karnaugh map\n  and (ab_and_cd00, a, b, c, d);  // abcd = 0000\n  and (ab_and_cd01, a, b, not_c, d);  // abcd = 0001\n  and (ab_and_cd11, a, b, not_c, not_d);  // abcd = 0011\n  and (ab_and_cd10, a, b, c, not_d);  // abcd = 0010\n\n  // Final output is the OR of all the AND results\n  or (out, ab_and_cd00, ab_and_cd01, ab_and_cd11, ab_and_cd10);\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "kmap3",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input a,\n  input b,\n  input c,\n  input d,\n  output reg out\n);\n    always @(*) begin\n    case ({a, b, c})\n      3'b000: out = d;  // d is a don't care\n      3'b001: out = 0;\n      3'b010: out = 1;\n      3'b011: out = 1;\n      3'b100: out = 1;\n      3'b101: out = 1;\n      3'b110: out = 1;\n      3'b111: out = 1;\n      default: out = 1'bx; // Default case to avoid latches\n    endcase\n  end\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "kmap4",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input a,\n  input b,\n  input c,\n  input d,\n  output reg out\n);\n    always @(*) begin\n    case ({a, b, c, d})\n      4'b0000: out = 1'b0;\n      4'b0001: out = 1'b1;\n      4'b0011: out = 1'b0;\n      4'b0010: out = 1'b1;\n      4'b0100: out = 1'b1;\n      4'b0101: out = 1'b0;\n      4'b0111: out = 1'b1;\n      4'b0110: out = 1'b0;\n      4'b1000: out = 1'b1;\n      4'b1001: out = 1'b0;\n      4'b1011: out = 1'b1;\n      4'b1010: out = 1'b0;\n      4'b1100: out = 1'b0;\n      4'b1101: out = 1'b1;\n      4'b1111: out = 1'b0;\n      4'b1110: out = 1'b1;\n      default: out = 1'b0;\n    endcase\n  end\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "lemmings1",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input areset,\n  input bump_left,\n  input bump_right,\n  output walk_left,\n  output walk_right\n);\n    // Define the states\n  parameter LEFT = 1'b0;\n  parameter RIGHT = 1'b1;\n\n  // Define the current state and next state\n  reg [1:0] state, next_state;\n\n  // Define the walk outputs\n  assign walk_left = (state == LEFT);\n  assign walk_right = (state == RIGHT);\n\n  // Sequential logic for state transitions\n  always @(posedge clk or posedge areset) begin\n    if (areset) begin\n      state <= LEFT;  // Reset to moving left\n    end else begin\n      state <= next_state;  // Update state\n    end\n  end\n\n  // Combinational logic for next state\n  always @(*) begin\n    case (state)\n      LEFT: begin\n        if (bump_left && bump_right) begin\n          next_state = RIGHT;  // Switch to right if both bumped\n        end else if (bump_left) begin\n          next_state = RIGHT;  // Move right if bumped left\n        end else if (bump_right) begin\n          next_state = LEFT;  // Move left if bumped right\n        end else begin\n          next_state = LEFT;  // Stay left if no bumps\n        end\n      end\n      RIGHT: begin\n        if (bump_left && bump_right) begin\n          next_state = LEFT;  // Switch to left if both bumped\n        end else if (bump_left) begin\n          next_state = LEFT;  // Move left if bumped left\n        end else if (bump_right) begin\n          next_state = RIGHT;  // Move right if bumped right\n        end else begin\n          next_state = RIGHT;  // Stay right if no bumps\n        end\n      end\n      default: next_state = LEFT;  // Default to left\n    endcase\n  end\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "lemmings2",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input areset,\n  input bump_left,\n  input bump_right,\n  input ground,\n  output walk_left,\n  output walk_right,\n  output aaah\n);\n    \n  // Define the states of the FSM\n  parameter IDLE = 2'b00;\n  parameter WALK_LEFT = 2'b01;\n  parameter WALK_RIGHT = 2'b10;\n  parameter FALL = 2'b11;\n\n  // Define the current state and next state variables\n  reg [1:0] current_state, next_state;\n\n  // Define the output signals\n  reg walk_left_reg, walk_right_reg, aaah_reg;\n\n  // Define the state transition logic\n  always @(*) begin\n    case (current_state)\n      IDLE: begin\n        if (bump_left) begin\n          next_state = WALK_LEFT;\n        end else if (bump_right) begin\n          next_state = WALK_RIGHT;\n        end else begin\n          next_state = IDLE;\n        end\n      end\n      WALK_LEFT: begin\n        if (bump_left) begin\n          next_state = WALK_RIGHT;\n        end else if (!ground) begin\n          next_state = FALL;\n        end else begin\n          next_state = WALK_LEFT;\n        end\n      end\n      WALK_RIGHT: begin\n        if (bump_right) begin\n          next_state = WALK_LEFT;\n        end else if (!ground) begin\n          next_state = FALL;\n        end else begin\n          next_state = WALK_RIGHT;\n        end\n      end\n      FALL: begin\n        if (ground) begin\n          next_state = IDLE;\n        end else begin\n          next_state = FALL;\n        end\n      end\n      default: next_state = IDLE;\n    endcase\n  end\n\n  // Define the output logic\n  always @(*) begin\n    walk_left_reg = (current_state == WALK_LEFT);\n    walk_right_reg = (current_state == WALK_RIGHT);\n    aaah_reg = (current_state == FALL);\n  end\n\n  // Define the state update logic\n  always @(posedge clk or posedge areset) begin\n    if (areset) begin",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "lemmings3",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input areset,\n  input bump_left,\n  input bump_right,\n  input ground,\n  input dig,\n  output walk_left,\n  output walk_right,\n  output aaah,\n  output digging\n);\n    \n  // State encoding\n  parameter WALK_LEFT = 2'b00;\n  parameter WALK_RIGHT = 2'b01;\n  parameter FALL = 2'b10;\n  parameter DIG = 2'b11;\n\n  // State register\n  reg [1:0] state, next_state;\n\n  // Output signals\n  reg walk_left_reg, walk_right_reg, aaah_reg, digging_reg;\n\n  // State transition logic\n  always @(posedge clk or posedge areset) begin\n    if (areset) begin\n      state <= WALK_LEFT;\n    end else begin\n      state <= next_state;\n    end\n  end\n\n  // Next state logic\n  always @(*) begin\n    case (state)\n      WALK_LEFT: begin\n        if (bump_left) begin\n          next_state = WALK_RIGHT;\n        end else if (bump_right) begin\n          next_state = WALK_LEFT;\n        end else if (!ground) begin\n          next_state = FALL;\n        end else if (dig) begin\n          next_state = DIG;\n        end else begin\n          next_state = WALK_LEFT;\n        end\n      end\n      WALK_RIGHT: begin\n        if (bump_right) begin\n          next_state = WALK_LEFT;\n        end else if (bump_left) begin\n          next_state = WALK_RIGHT;\n        end else if (!ground) begin\n          next_state = FALL;\n        end else if (dig) begin\n          next_state = DIG;\n        end else begin\n          next_state = WALK_RIGHT;\n        end\n      end\n      FALL: begin\n        if (ground) begin\n          next_state = WALK_LEFT;\n        end else begin\n          next_state = FALL;\n        end\n      end\n      DIG: begin\n        next_state = WALK_LEFT;\n      end\n      default: next_state = WALK_LEFT;\n    endcase\n  end\n\n  // Output logic\n  always @(*) begin\n    walk_left_reg = (state == WALK",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "lemmings4",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input areset,\n  input bump_left,\n  input bump_right,\n  input ground,\n  input dig,\n  output walk_left,\n  output walk_right,\n  output aaah,\n  output digging\n);\n    \n  // State encoding\n  parameter IDLE = 2'b00;\n  parameter WALK_LEFT = 2'b01;\n  parameter WALK_RIGHT = 2'b10;\n  parameter FALL = 2'b11;\n\n  // State register\n  reg [1:0] state, next_state;\n\n  // Outputs\n  reg walk_left_reg, walk_right_reg, aaah_reg, digging_reg;\n\n  // State transition and output logic\n  always @(posedge clk or posedge areset) begin\n    if (areset) begin\n      state <= IDLE;\n      walk_left_reg <= 0;\n      walk_right_reg <= 0;\n      aaah_reg <= 0;\n      digging_reg <= 0;\n    end else begin\n      state <= next_state;\n      walk_left_reg <= (state == WALK_LEFT);\n      walk_right_reg <= (state == WALK_RIGHT);\n      aaah_reg <= (state == FALL);\n      digging_reg <= (dig && (state == IDLE));\n    end\n  end\n\n  // Next state logic\n  always @(*) begin\n    case (state)\n      IDLE: begin\n        if (bump_left) begin\n          next_state = WALK_LEFT;\n        end else if (bump_right) begin\n          next_state = WALK_RIGHT;\n        end else begin\n          next_state = IDLE;\n        end\n      end\n      WALK_LEFT: begin\n        if (bump_right) begin\n          next_state = WALK_RIGHT;\n        end else if (!ground) begin\n          next_state = FALL;\n        end else begin\n          next_state = WALK_LEFT;\n        end\n      end\n      WALK_RIGHT: begin\n        if (bump_left) begin\n          next_state = WALK_LEFT;\n        end else if (!ground) begin\n          next_state = FALL;\n        end else begin\n          next_state = WALK_RIGHT;\n        end\n      end\n      FALL: begin\n        if (ground) begin\n          next",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "lfsr32",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input reset,\n  output reg [31:0] q\n);\n    reg [31:0] lfsr;\n\n  always @(posedge clk) begin\n    if (reset) begin\n      lfsr <= 32'h1; // Initialize LFSR to 1 on reset\n    end else begin\n      lfsr <= {lfsr[30:0], lfsr[31] ^ lfsr[21] ^ lfsr[1] ^ lfsr[0]}; // LFSR feedback\n    end\n  end\n\n  assign q = lfsr; // Output the LFSR value\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "lfsr5",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input reset,\n  output reg [4:0] q\n);\n    reg [4:0] lfsr;\n\n  always @(posedge clk) begin\n    if (reset) begin\n      lfsr <= 5'b11111; // Reset LFSR to all ones\n    end else begin\n      lfsr <= {lfsr[3:0], lfsr[4] ^ lfsr[2]}; // Shift and feedback\n    end\n  end\n\n  assign q = lfsr; // Output the current state of the LFSR\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "m2014_q3",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input [3:0] x,\n  output logic f\n);\n    always @(*) begin\n    case ({x[3], x[2], x[1], x[0]})\n      4'b0000, 4'b0001, 4'b0011, 4'b0010: f = 1'b0; // x[3]x[2] = 00\n      4'b0100, 4'b0101, 4'b0111, 4'b0110: f = 1'b1; // x[3]x[2] = 01\n      4'b1100, 4'b1101, 4'b1111, 4'b1110: f = 1'b1; // x[3]x[2] = 11\n      4'b1000, 4'b1001, 4'b1011, 4'b1010: f = 1'b0; // x[3]x[2] = 10\n      default: f = 1'bx; // Don't care\n    endcase\n  end\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "m2014_q4a",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input d,\n  input ena,\n  output logic q\n);\n    // D latch behavior using an always block\n  always @(posedge ena) begin\n    q <= d;\n  end\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "m2014_q4b",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input d,\n  input ar,\n  output logic q\n);\n    // Asynchronous reset and positive edge-triggered D flip-flop behavior\n  always @(posedge clk or posedge ar) begin\n    if (ar) begin\n      q <= 1'b0; // Reset output to 0\n    end else begin\n      q <= d; // Capture input d on clock edge\n    end\n  end\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "m2014_q4c",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input d,\n  input r,\n  output logic q\n);\n    // Synchronous reset D flip-flop\n  always @(posedge clk) begin\n    if (r) begin\n      q <= 0;  // Reset output to 0\n    end else begin\n      q <= d;  // Capture input d on clock edge\n    end\n  end\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "m2014_q4d",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input in,\n  output logic out\n);\n    // Internal wire to hold the output of the XOR gate\n  wire xor_out;\n\n  // Instantiate the XOR gate\n  xor_gate xor_inst (\n    .a(in),\n    .b(out),\n    .y(xor_out)\n  );\n\n  // Instantiate the D flip-flop\n  d_flip_flop dff_inst (\n    .clk(clk),\n    .d(xor_out),\n    .q(out)\n  );\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "m2014_q4e",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input in1,\n  input in2,\n  output logic out\n);\n    // Logic for a 2-input NOR gate\n  always @(*) begin\n    out = ~(in1 | in2);\n  end\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "m2014_q4f",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input in1,\n  input in2,\n  output logic out\n);\n    // The output of the AND gate is assigned to 'out'\n  assign out = in1 & ~in2;\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "m2014_q4g",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input in1,\n  input in2,\n  input in3,\n  output logic out\n);\n    // Internal wire for the XNOR output\n  wire xnor_out;\n\n  // XNOR gate implementation\n  assign xnor_out = ~(in1 ^ in2);\n\n  // XOR gate implementation\n  assign out = xnor_out ^ in3;\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "m2014_q4h",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input in,\n  output out\n);\n    // Internal wire to hold the result of the logic operation\n  wire logic_out;\n\n  // Logic operation: in is passed through to logic_out\n  assign logic_out = in;\n\n  // Assign the output to the logic_out\n  assign out = logic_out;\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "m2014_q4i",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  output out\n);\n    // Drive output low\n  assign out = 1'b0;\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "m2014_q4j",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input [3:0] x,\n  input [3:0] y,\n  output [4:0] sum\n);\n    wire [3:0] carry;\n  wire [3:0] sum_temp;\n\n  // Instantiate 4 full adders to create a 4-bit adder\n  FullAdder fa0 (\n    .a(x[0]),\n    .b(y[0]),\n    .c(1'b0),\n    .sum(sum_temp[0]),\n    .carry(carry[0])\n  );\n\n  FullAdder fa1 (\n    .a(x[1]),\n    .b(y[1]),\n    .c(carry[0]),\n    .sum(sum_temp[1]),\n    .carry(carry[1])\n  );\n\n  FullAdder fa2 (\n    .a(x[2]),\n    .b(y[2]),\n    .c(carry[1]),\n    .sum(sum_temp[2]),\n    .carry(carry[2])\n  );\n\n  FullAdder fa3 (\n    .a(x[3]),\n    .b(y[3]),\n    .c(carry[2]),\n    .sum(sum_temp[3]),\n    .carry(carry[3])\n  );\n\n  // Assign the sum output and the overflow bit\n  assign sum = {carry[3], sum_temp};\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "m2014_q4k",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input resetn,\n  input in,\n  output out\n);\n    reg [3:0] shift_reg;\n\n  // Sequential logic to implement the shift register\n  always @(posedge clk) begin\n    if (!resetn) begin\n      shift_reg <= 4'b0; // Reset the shift register to 0\n    end else begin\n      shift_reg <= {shift_reg[2:0], in}; // Shift left and insert 'in' at the LSB\n    end\n  end\n\n  // Assign the output to the last bit of the shift register\n  assign out = shift_reg[3];\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "m2014_q6",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input reset,\n  input w,\n  output z\n);\n    // State encoding\n  parameter S0 = 2'b00;\n  parameter S1 = 2'b01;\n  parameter S2 = 2'b10;\n  parameter S3 = 2'b11;\n\n  // State register\n  reg [1:0] state, next_state;\n\n  // Output register\n  reg z_reg;\n\n  // State transition logic\n  always @(posedge clk or posedge reset) begin\n    if (reset) begin\n      state <= S0;\n      z_reg <= 1'b0;\n    end else begin\n      state <= next_state;\n    end\n  end\n\n  // Next state logic\n  always @(*) begin\n    case (state)\n      S0: begin\n        if (w) begin\n          next_state = S1;\n          z_reg = 1'b0;\n        end else begin\n          next_state = S0;\n          z_reg = 1'b0;\n        end\n      end\n      S1: begin\n        if (w) begin\n          next_state = S2;\n          z_reg = 1'b0;\n        end else begin\n          next_state = S0;\n          z_reg = 1'b0;\n        end\n      end\n      S2: begin\n        if (w) begin\n          next_state = S3;\n          z_reg = 1'b1;\n        end else begin\n          next_state = S0;\n          z_reg = 1'b0;\n        end\n      end\n      S3: begin\n        if (w) begin\n          next_state = S3;\n          z_reg = 1'b1;\n        end else begin\n          next_state = S0;\n          z_reg = 1'b0;\n        end\n      end\n      default: begin\n        next_state = S0;\n        z_reg = 1'b0;\n      end\n    endcase\n  end\n\n  // Output assignment\n  assign z = z_reg;\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "m2014_q6b",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input [2:0] y,\n  input w,\n  output reg Y1\n);\n    // State register\n  reg [2:0] state;\n\n  // State transition logic\n  always @ (posedge w) begin\n    case (state)\n      3'b000: state <= 3'b001; // A to B\n      3'b001: state <= 3'b010; // B to C\n      3'b010: state <= 3'b011; // C to D\n      3'b011: state <= 3'b100; // D to E\n      3'b100: state <= 3'b101; // E to F\n      3'b101: state <= 3'b000; // F to A\n      default: state <= 3'b000; // Default case\n    endcase\n  end\n\n  // Output logic\n  always @ (state) begin\n    case (state)\n      3'b000: Y1 <= 1'b0;\n      3'b001: Y1 <= 1'b0;\n      3'b010: Y1 <= 1'b0;\n      3'b011: Y1 <= 1'b0;\n      3'b100: Y1 <= 1'b0;\n      3'b101: Y1 <= 1'b1;\n      default: Y1 <= 1'b0; // Default case\n    endcase\n  end\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "m2014_q6c",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input  [5:0] y,\n  input        w,\n  output       Y1,\n  output       Y3\n);\n    // State encoding using one-hot encoding\n  parameter A = 6'b000001;\n  parameter B = 6'b000010;\n  parameter C = 6'b000100;\n  parameter D = 6'b001000;\n  parameter E = 6'b010000;\n  parameter F = 6'b100000;\n\n  // State register\n  reg [5:0] state, next_state;\n\n  // Next state logic\n  always @(*) begin\n    case (state)\n      A: next_state = (y[0] & y[1]) ? B : A;\n      B: next_state = (y[2] & y[3]) ? C : A;\n      C: next_state = (y[4] & y[5]) ? D : B;\n      D: next_state = (w) ? E : C;\n      E: next_state = (w) ? F : D;\n      F: next_state = (w) ? A : E;\n      default: next_state = A;\n    endcase\n  end\n\n  // State update\n  always @(posedge w) begin\n    state <= next_state;\n  end\n\n  // Output logic\n  assign Y1 = (state == A) | (state == B) | (state == C);\n  assign Y3 = (state == D) | (state == E) | (state == F);\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "mt2015_eq2",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input [1:0] A,\n  input [1:0] B,\n  output z\n);\n    // Assign output z to 1 if A and B are equal, otherwise 0\n  assign z = (A == B) ? 1'b1 : 1'b0;\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "mt2015_muxdff",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input L,\n  input q_in,\n  input r_in,\n  output reg Q\n);\n    // Always block triggered on the rising edge of the clock\n  always @(posedge clk) begin\n    // Select output based on the values of L and q_in\n    if (L) begin\n      Q <= q_in; // If L is high, output q_in\n    end else begin\n      Q <= r_in; // If L is low, output r_in\n    end\n  end\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "mt2015_q4",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input x,\n  input y,\n  output z\n);\n    wire and_out;\n  wire or_out;\n  wire xor_out;\n\n  // Instantiate the AND gate\n  and_gate and_inst (\n    .a(x),\n    .b(y),\n    .out(and_out)\n  );\n\n  // Instantiate the OR gate\n  or_gate or_inst (\n    .a(x),\n    .b(y),\n    .out(or_out)\n  );\n\n  // Instantiate the XOR gate\n  xor_gate xor_inst (\n    .a(x),\n    .b(y),\n    .out(xor_out)\n  );\n\n  // Combine the outputs of the submodules\n  assign z = and_out | or_out | xor_out;\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "mt2015_q4a",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input x,\n  input y,\n  output z\n);\n    // Compute the boolean function z = (x XOR y) AND x\n  assign z = (x ^ y) & x;\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "mt2015_q4b",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input x,\n  input y,\n  output z\n);\n    // Internal wire to hold the result of the AND operation\n  wire and_out;\n\n  // Instantiate the AND gate\n  and and_gate (and_out, x, y);\n\n  // Assign the output of the AND gate to the output z\n  assign z = and_out;\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "mux256to1",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input [255:0] in,\n  input [7:0] sel,\n  output  out\n);\n    // Assign output based on the selected input\n  assign out = in[sel];\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "mux256to1v",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input [1023:0] in,\n  input [7:0] sel,\n  output [3:0] out\n);\n    // Assign the selected 4-bit segment from the input vector to the output\n  assign out = in[(sel * 4) +: 4];\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "mux2to1",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input a,\n  input b,\n  input sel,\n  output out\n);\n    // Assign output based on the value of sel\n  assign out = sel ? b : a;\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "mux2to1v",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input [99:0] a,\n  input [99:0] b,\n  input sel,\n  output [99:0] out\n);\n    // Assign output based on the value of sel\n  assign out = sel ? b : a;\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "mux9to1v",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input [15:0] a,\n  input [15:0] b,\n  input [15:0] c,\n  input [15:0] d,\n  input [15:0] e,\n  input [15:0] f,\n  input [15:0] g,\n  input [15:0] h,\n  input [15:0] i,\n  input [3:0] sel,\n  output logic [15:0] out\n);\n    always_comb begin\n    case (sel)\n      4'b0000: out = a;\n      4'b0001: out = b;\n      4'b0010: out = c;\n      4'b0011: out = d;\n      4'b0100: out = e;\n      4'b0101: out = f;\n      4'b0110: out = g;\n      4'b0111: out = h;\n      4'b1000: out = i;\n      default: out = 16'b1111111111111111; // Set all bits to 1 for sel values from 9 to 15\n    endcase\n  end\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "norgate",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input a,\n  input b,\n  output out\n);\n    // Perform NOR operation on inputs a and b\n  assign out = ~(a | b);\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "notgate",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input in,\n  output out\n);\n    // Assign the output to the logical negation of the input\n  assign out = ~in;\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "popcount255",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input [254:0] in,\n  output reg [7:0] out\n);\n    \n  // Count the number of '1's in the input vector\n  always @(*) begin\n    out = in[0] + in[1] + in[2] + in[3] + in[4] + in[5] + in[6] + in[7] +\n          in[8] + in[9] + in[10] + in[11] + in[12] + in[13] + in[14] + in[15] +\n          in[16] + in[17] + in[18] + in[19] + in[20] + in[21] + in[22] + in[23] +\n          in[24] + in[25] + in[26] + in[27] + in[28] + in[29] + in[30] + in[31] +\n          in[32] + in[33] + in[34] + in[35] + in[36] + in[37] + in[38] + in[39] +\n          in[40] + in[41] + in[42] + in[43] + in[44] + in[45] + in[46] + in[47] +\n          in[48] + in[49] + in[50] + in[51] + in[52] + in[53] + in[54] + in[55] +\n          in[56] + in[57] + in[58] + in[59] + in[60] + in[61] + in[62] + in[63] +\n          in[64] + in[65] + in[66] + in[67] + in[68] + in[69] + in[70] + in[71] +\n          in[72] + in[73] + in[74] + in[75] + in[76] + in[77] + in[78] + in[79]",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "popcount3",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input [2:0] in,\n  output [1:0] out\n);\n    // Population count: count the number of '1's in the input vector\n  assign out = in[0] + in[1] + in[2];\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "reduction",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input [7:0] in,\n  output parity\n);\n    // Compute the parity bit as the XOR of all 8 bits\n  assign parity = ^in;\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "review2015_count1k",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input reset,\n  output reg [9:0] q\n);\n    // Counter to count from 0 to 999\n  reg [9:0] count;\n\n  always @(posedge clk) begin\n    if (reset) begin\n      count <= 0;  // Reset the counter to 0\n    end else if (count == 999) begin\n      count <= 0;  // Reset the counter to 0 after reaching 999\n    end else begin\n      count <= count + 1;  // Increment the counter\n    end\n  end\n\n  assign q = count;  // Output the current count\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "review2015_fancytimer",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input wire clk,\n  input wire reset,\n  input wire data,\n  output wire [3:0] count,\n  output reg counting,\n  output reg done,\n  input wire ack\n);\n    \n  reg [3:0] delay;\n  reg [3:0] count_reg;\n  reg [3:0] start_pattern;\n  reg [3:0] shift_reg;\n  reg [3:0] shift_count;\n  reg [3:0] count_down;\n\n  // State definitions\n  parameter IDLE = 2'b00;\n  parameter COUNTING = 2'b01;\n  parameter DONE = 2'b10;\n  reg [1:0] state;\n\n  // State machine\n  always @(posedge clk) begin\n    if (reset) begin\n      state <= IDLE;\n      counting <= 0;\n      done <= 0;\n      count_reg <= 0;\n      count_down <= 0;\n      shift_count <= 0;\n      shift_reg <= 0;\n      delay <= 0;\n      start_pattern <= 4'b1101;\n    end else begin\n      case (state)\n        IDLE: begin\n          if (shift_count == 4) begin\n            if (shift_reg == start_pattern) begin\n              state <= COUNTING;\n              counting <= 1;\n              delay <= {shift_reg[2:0], shift_reg[3]};\n              count_down <= delay + 1;\n              count_reg <= count_down;\n            end\n            shift_count <= 0;\n            shift_reg <= {shift_reg[2:0], data};\n          end else begin\n            shift_count <= shift_count + 1;\n            shift_reg <= {shift_reg[2:0], data};\n          end\n        end\n        COUNTING: begin\n          if (count_down > 0) begin\n            count_down <= count_down - 1;\n            count_reg <= count_down;\n          end else begin\n            state <= DONE;\n            done <= 1;\n            counting <= 0;\n          end\n        end\n        DONE: begin\n          if (ack) begin\n            state <= IDLE;\n            done <= 0;\n            count_reg <= 0;\n            count_down <= 0;\n",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "review2015_fsm",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input reset,\n  input data,\n  output reg shift_ena,\n  output reg counting,\n  input done_counting,\n  output reg done,\n  input ack\n);\n    // Define the states of the FSM\n  parameter IDLE = 2'b00;\n  parameter SHIFT = 2'b01;\n  parameter COUNT = 2'b10;\n  parameter DONE = 2'b11;\n\n  // Define the current state and next state variables\n  reg [1:0] state, next_state;\n\n  // Define the state transition logic\n  always @(posedge clk or posedge reset) begin\n    if (reset) begin\n      state <= IDLE;\n    end else begin\n      state <= next_state;\n    end\n  end\n\n  // Define the next state logic\n  always @(*) begin\n    case (state)\n      IDLE: begin\n        if (data) begin\n          next_state = SHIFT;\n        end else begin\n          next_state = IDLE;\n        end\n      end\n      SHIFT: begin\n        next_state = COUNT;\n      end\n      COUNT: begin\n        if (done_counting) begin\n          next_state = DONE;\n        end else begin\n          next_state = COUNT;\n        end\n      end\n      DONE: begin\n        if (ack) begin\n          next_state = IDLE;\n        end else begin\n          next_state = DONE;\n        end\n      end\n      default: begin\n        next_state = IDLE;\n      end\n    endcase\n  end\n\n  // Define the output logic\n  always @(*) begin\n    shift_ena = 0;\n    counting = 0;\n    done = 0;\n    case (state)\n      IDLE: begin\n        shift_ena = 0;\n        counting = 0;\n        done = 0;\n      end\n      SHIFT: begin\n        shift_ena = 1;\n        counting = 0;\n        done = 0;\n      end\n      COUNT: begin\n        shift_ena = 0;\n        counting = 1;\n        done = 0;\n      end\n      DONE: begin\n        shift_ena = 0;\n        counting = 0;\n        done = 1;\n      end\n    endcase\n  end\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "review2015_fsmonehot",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input d,\n  input done_counting,\n  input ack,\n  input [9:0] state, // 10-bit one-hot current state\n  output B3_next,\n  output S_next,\n  output S1_next,\n  output Count_next,\n  output Wait_next,\n  output done,\n  output counting,\n  output shift_ena\n);\n    \n  // Combinational logic for next-state and output signals\n  assign B3_next = (state[9] && !state[8] && !state[7] && !state[6] && !state[5] && !state[4] && !state[3] && !state[2] && !state[1] && !state[0]) ? 1'b1 : 1'b0;\n  assign S_next = (state[9] && !state[8] && !state[7] && !state[6] && !state[5] && !state[4] && !state[3] && !state[2] && !state[1] && state[0]) ? 1'b1 : 1'b0;\n  assign S1_next = (state[9] && !state[8] && !state[7] && !state[6] && !state[5] && !state[4] && !state[3] && !state[2] && state[1] && !state[0]) ? 1'b1 : 1'b0;\n  assign Count_next = (state[9] && !state[8] && !state[7] && !state[6] && !state[5] && !state[4] && !state[3] && !state[2] && state[1] && state[0]) ? 1'b1 : 1'b0;\n  assign Wait_next = (state[9] && !state[8] && !state[7] && !state[6] && !state[5] && !state[4] && !state[3] && state[2] && !state[1] && !state[0]) ? 1'b1 : 1'b0;\n  assign done = (state[9] && !state[8] && !state[7] && !state[6] && !state[5] && !state[4] && !state[3] && state[2] && state[1] && !state[0]) ? 1'b1 : 1'b0;\n  assign counting = (state[9] && !state[8] && !state[7] && !state[6] && !state[",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "review2015_fsmseq",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input reset,\n  input data,\n  output start_shifting\n);\n    reg [3:0] state;\n  reg start_shifting_reg;\n\n  // State encoding\n  localparam IDLE = 4'b0000;\n  localparam DETECT_1 = 4'b0001;\n  localparam DETECT_11 = 4'b0010;\n  localparam DETECT_110 = 4'b0011;\n  localparam DETECT_1101 = 4'b0100;\n\n  // State transition and output logic\n  always @(posedge clk) begin\n    if (reset) begin\n      state <= IDLE;\n      start_shifting_reg <= 1'b0;\n    end else begin\n      case (state)\n        IDLE: begin\n          if (data) begin\n            state <= DETECT_1;\n          end\n        end\n        DETECT_1: begin\n          if (data) begin\n            state <= DETECT_11;\n          end else begin\n            state <= IDLE;\n          end\n        end\n        DETECT_11: begin\n          if (data) begin\n            state <= DETECT_110;\n          end else begin\n            state <= IDLE;\n          end\n        end\n        DETECT_110: begin\n          if (data) begin\n            state <= DETECT_1101;\n            start_shifting_reg <= 1'b1;\n          end else begin\n            state <= IDLE;\n          end\n        end\n        DETECT_1101: begin\n          if (data) begin\n            state <= DETECT_110;\n          end else begin\n            state <= IDLE;\n          end\n        end\n      endcase\n    end\n  end\n\n  assign start_shifting = start_shifting_reg;\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "review2015_fsmshift",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input reset,\n  output shift_ena\n);\n    reg [3:0] count;\n  reg shift_ena_reg;\n\n  always @(posedge clk) begin\n    if (reset) begin\n      count <= 4'b0000; // Reset count to 0\n      shift_ena_reg <= 1'b1; // Assert shift_ena for 4 cycles\n    end else begin\n      if (count < 4) begin\n        count <= count + 1; // Increment count\n        shift_ena_reg <= 1'b1; // Assert shift_ena\n      end else begin\n        shift_ena_reg <= 1'b0; // Deassert shift_ena\n      end\n    end\n  end\n\n  assign shift_ena = shift_ena_reg;\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "review2015_shiftcount",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input shift_ena,\n  input count_ena,\n  input data,\n  output reg [3:0] q\n);\n    // Sequential logic to implement the shift register and down counter\n  always @(posedge clk) begin\n    if (shift_ena) begin\n      // Shift the register left and insert the new data\n      q <= {q[2:0], data};\n    end\n    if (count_ena) begin\n      // Decrement the register value\n      if (q == 4'b0000) begin\n        q <= 4'b1111; // Reset to 15 when it reaches 0\n      end else begin\n        q <= q - 1;\n      end\n    end\n  end\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "ringer",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input ring,\n  input vibrate_mode,\n  output ringer,\n  output motor\n);\n    // Assign the motor output based on vibrate_mode\n  assign motor = vibrate_mode ? 1'b1 : 1'b0;\n\n  // Assign the ringer output based on ring and vibrate_mode\n  assign ringer = (ring && !vibrate_mode) ? 1'b1 : 1'b0;\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "rotate100",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input load,\n  input [1:0] ena,\n  input [99:0] data,\n  output reg [99:0] q\n);\n    reg [99:0] reg_data;\n\n  always @(posedge clk) begin\n    if (load) begin\n      reg_data <= data; // Load data into the register\n    end else begin\n      case (ena)\n        2'b01: reg_data <= {reg_data[98:0], reg_data[99]}; // Rotate right\n        2'b10: reg_data <= {reg_data[0], reg_data[99:1]}; // Rotate left\n        default: reg_data <= reg_data; // No rotation\n      endcase\n    end\n  end\n\n  assign q = reg_data; // Output the current contents of the register\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "rule110",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input load,\n  input [511:0] data,\n  output reg [511:0] q\n);\n    \n  reg [511:0] state;\n\n  // Initialize state to zero on reset\n  initial begin\n    state = 512'b0;\n  end\n\n  // Update state on clock edge\n  always @(posedge clk) begin\n    if (load) begin\n      state <= data; // Load new state from data input\n    end else begin\n      // Rule 110 update logic\n      state[0] <= (state[1] ^ state[511]) ^ state[0]; // First cell\n      state[1] <= (state[2] ^ state[0]) ^ state[1];\n      state[2] <= (state[3] ^ state[1]) ^ state[2];\n      state[3] <= (state[4] ^ state[2]) ^ state[3];\n      state[4] <= (state[5] ^ state[3]) ^ state[4];\n      state[5] <= (state[6] ^ state[4]) ^ state[5];\n      state[6] <= (state[7] ^ state[5]) ^ state[6];\n      state[7] <= (state[8] ^ state[6]) ^ state[7];\n      state[8] <= (state[9] ^ state[7]) ^ state[8];\n      state[9] <= (state[10] ^ state[8]) ^ state[9];\n      state[10] <= (state[11] ^ state[9]) ^ state[10];\n      state[11] <= (state[12] ^ state[10]) ^ state[11];\n      state[12] <= (state[13] ^ state[11]) ^ state[12];\n      state[13] <= (state[14] ^ state[12]) ^ state[13];\n      state[14] <= (state[15] ^ state[13]) ^ state[14];\n      state[15] <= (state[16] ^ state[14]) ^ state[15];\n      state[16] <= (state[17] ^ state[15]) ^ state[16];\n      state[17] <= (state[",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "rule90",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input load,\n  input [511:0] data,\n  output reg [511:0] q\n);\n    reg [511:0] q_next;\n\n  always @(posedge clk) begin\n    if (load) begin\n      q <= data; // Load the data when load signal is high\n    end else begin\n      // Calculate the next state using Rule 90\n      q_next[0] <= q[0] ^ q[1]; // First cell\n      q_next[511] <= q[511] ^ q[510]; // Last cell\n      for (int i = 1; i < 511; i = i + 1) begin\n        q_next[i] <= q[i-1] ^ q[i] ^ q[i+1]; // Middle cells\n      end\n      q <= q_next; // Update the current state\n    end\n  end\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "shift18",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input load,\n  input ena,\n  input [1:0] amount,\n  input [63:0] data,\n  output reg [63:0] q\n);\n    always @(posedge clk) begin\n    if (load) begin\n      q <= data; // Load data into the shift register\n    end else if (ena) begin\n      case (amount)\n        2'b00: q <= {q[62:0], 1'b0}; // Shift left by 1 bit\n        2'b01: q <= {q[56:0], 8'b0}; // Shift left by 8 bits\n        2'b10: q <= {1'b0, q[63:1]}; // Shift right by 1 bit\n        2'b11: q <= {8'b0, q[63:8]}; // Shift right by 8 bits\n        default: q <= q; // No shift\n      endcase\n    end\n  end\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "shift4",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input areset,\n  input load,\n  input ena,\n  input [3:0] data,\n  output reg [3:0] q\n);\n    // Asynchronous reset and load/enable logic\n  always @(posedge clk or posedge areset) begin\n    if (areset) begin\n      q <= 4'b0; // Reset the register to zero\n    end else if (load) begin\n      q <= data; // Load the register with data\n    end else if (ena) begin\n      q <= {1'b0, q[3:1]}; // Shift right and set q[0] to 0\n    end\n  end\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "step_one",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  output one\n);\n    // Assign the output to logic high (1)\n  assign one = 1'b1;\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "thermostat",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input mode,\n  input too_cold,\n  input too_hot,\n  input fan_on,\n  output heater,\n  output aircon,\n  output fan\n);\n    // Assign outputs based on the mode and temperature conditions\n  assign heater = mode ? too_cold : 1'b0;\n  assign aircon = mode ? 1'b0 : too_hot;\n  assign fan = heater || aircon || fan_on;\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "timer",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input clk,\n  input load,\n  input [9:0] data,\n  output tc\n);\n    reg [9:0] counter;\n  reg tc_reg;\n\n  // Always block triggered on the positive edge of the clock\n  always @(posedge clk) begin\n    if (load) begin\n      // Load the counter with the input data\n      counter <= data;\n      // Reset the tc output\n      tc_reg <= 0;\n    end else begin\n      // Decrement the counter\n      if (counter > 0) begin\n        counter <= counter - 1;\n      end\n      // Set tc high when counter reaches zero\n      if (counter == 0) begin\n        tc_reg <= 1;\n      end\n    end\n  end\n\n  // Assign the output signal\n  assign tc = tc_reg;\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "truthtable1",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input x3,\n  input x2,\n  input x1,\n  output f\n);\n    // Combinational logic to implement the truth table\n  assign f = (x3 == 0 && x2 == 0 && x1 == 0) ? 0 :\n              (x3 == 0 && x2 == 0 && x1 == 1) ? 0 :\n              (x3 == 0 && x2 == 1 && x1 == 0) ? 1 :\n              (x3 == 0 && x2 == 1 && x1 == 1) ? 1 :\n              (x3 == 1 && x2 == 0 && x1 == 0) ? 0 :\n              (x3 == 1 && x2 == 0 && x1 == 1) ? 1 :\n              (x3 == 1 && x2 == 1 && x1 == 0) ? 0 :\n              (x3 == 1 && x2 == 1 && x1 == 1) ? 1 :\n              1'bx; // Default case to avoid latches\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "vector0",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input [2:0] vec,\n  output [2:0] outv,\n  output o2,\n  output o1,\n  output o0\n);\n    // Assign the individual bits of the input vector to the output ports\n  assign o0 = vec[0];\n  assign o1 = vec[1];\n  assign o2 = vec[2];\n  // Assign the input vector to the output vector\n  assign outv = vec;\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "vector1",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input [15:0] in,\n  output [7:0] out_hi,\n  output [7:0] out_lo\n);\n    // Assign the upper 8 bits of the input to out_hi\n  assign out_hi = in[15:8];\n  // Assign the lower 8 bits of the input to out_lo\n  assign out_lo = in[7:0];\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "vector100r",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input [99:0] in,\n  output reg [99:0] out\n);\n    \n  always @(*) begin\n    out = in; // Initialize output to input\n    out = {in[99], in[98], in[97], in[96], in[95], in[94], in[93], in[92], in[91], in[90],\n            in[89], in[88], in[87], in[86], in[85], in[84], in[83], in[82], in[81], in[80],\n            in[79], in[78], in[77], in[76], in[75], in[74], in[73], in[72], in[71], in[70],\n            in[69], in[68], in[67], in[66], in[65], in[64], in[63], in[62], in[61], in[60],\n            in[59], in[58], in[57], in[56], in[55], in[54], in[53], in[52], in[51], in[50],\n            in[49], in[48], in[47], in[46], in[45], in[44], in[43], in[42], in[41], in[40],\n            in[39], in[38], in[37], in[36], in[35], in[34], in[33], in[32], in[31], in[30],\n            in[29], in[28], in[27], in[26], in[25], in[24], in[23], in[22], in[21], in[20],\n            in[19], in[18], in[17], in[16], in[15], in[14], in[13], in[12], in[11], in[10],\n            in[9], in[8], in[7], in[6], in[5], in[",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "vector2",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input [31:0] in,\n  output [31:0] out\n);\n    // Assign the reversed byte order to the output\n  assign out = {in[7:0], in[15:8], in[23:16], in[31:24]};\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "vector3",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input [4:0] a,\n  input [4:0] b,\n  input [4:0] c,\n  input [4:0] d,\n  input [4:0] e,\n  input [4:0] f,\n  output [7:0] w,\n  output [7:0] x,\n  output [7:0] y,\n  output [7:0] z\n);\n    // Concatenate the input vectors into a larger vector\n  wire [27:0] concat_vec;\n  assign concat_vec = {a, b, c, d, e, f};\n\n  // Split the concatenated vector into several output vectors\n  assign w = concat_vec[27:22];  // 6 bits\n  assign x = concat_vec[21:16];  // 6 bits\n  assign y = concat_vec[15:10];  // 6 bits\n  assign z = concat_vec[9:4];     // 6 bits\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "vector4",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input [7:0] in,\n  output [31:0] out\n);\n    // Internal wire to hold the result of the multiplication\n  wire [31:0] result;\n\n  // Instantiate the Multiplier module\n  Multiplier multiplier_inst (\n    .in(in),\n    .out(result)\n  );\n\n  // Assign the result to the output\n  assign out = result;\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "vector5",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input a,\n  input b,\n  input c,\n  input d,\n  input e,\n  output [24:0] out\n);\n    // Assign each bit of the output to the result of pairwise comparisons\n  assign out[0] = a == b;\n  assign out[1] = a == c;\n  assign out[2] = a == d;\n  assign out[3] = a == e;\n  assign out[4] = b == c;\n  assign out[5] = b == d;\n  assign out[6] = b == e;\n  assign out[7] = c == d;\n  assign out[8] = c == e;\n  assign out[9] = d == e;\n  assign out[10] = a == 1'b0;\n  assign out[11] = b == 1'b0;\n  assign out[12] = c == 1'b0;\n  assign out[13] = d == 1'b0;\n  assign out[14] = e == 1'b0;\n  assign out[15] = a == 1'b1;\n  assign out[16] = b == 1'b1;\n  assign out[17] = c == 1'b1;\n  assign out[18] = d == 1'b1;\n  assign out[19] = e == 1'b1;\n  assign out[20] = a == b;\n  assign out[21] = a == c;\n  assign out[22] = a == d;\n  assign out[23] = a == e;\n  assign out[24] = b == c;\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "vectorgates",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input [2:0] a,\n  input [2:0] b,\n  output [2:0] out_or_bitwise,\n  output out_or_logical,\n  output [5:0] out_not\n);\n    // Compute the bitwise OR of a and b\n  assign out_or_bitwise = a | b;\n\n  // Compute the logical OR reduction of a and b\n  assign out_or_logical = |(a | b);\n\n  // Compute the bitwise NOT of a and b\n  assign out_not[2:0] = ~a;\n  assign out_not[5:3] = ~b;\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "vectorr",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input [7:0] in,\n  output [7:0] out\n);\n    // Assign the output to be the reverse of the input\n  assign out = {in[0], in[1], in[2], in[3], in[4], in[5], in[6], in[7]};\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "wire",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input in,\n  output out\n);\n    // Directly connect the input to the output\n  assign out = in;\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "wire4",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input a,\n  input b,\n  input c,\n  output w,\n  output x,\n  output y,\n  output z\n);\n    // Directly connect inputs to outputs\n  assign w = a;\n  assign x = b;\n  assign y = b;\n  assign z = c;\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "wire_decl",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input a,\n  input b,\n  input c,\n  input d,\n  output out,\n  output out_n\n);\n    wire and1_out;\n  wire and2_out;\n\n  // First layer: AND gates\n  and and1 (and1_out, a, b);\n  and and2 (and2_out, c, d);\n\n  // Second layer: OR gate\n  or or1 (out, and1_out, and2_out);\n\n  // Inverter to generate out_n\n  not not1 (out_n, out);\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "xnorgate",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  input a,\n  input b,\n  output out\n);\n    // Logic for XNOR gate: out is high if a and b are the same, otherwise low\n  assign out = ~(a ^ b);\nendmodule",
+                "pass": ""
+            }
+        ]
+    },
+    {
+        "module_name": "zero",
+        "solutions": [
+            {
+                "solution": "module TopModule (\n  output zero\n);\n    // Assign the output zero to a constant LOW signal\n  assign zero = 1'b0;\nendmodule",
+                "pass": ""
+            }
+        ]
+    }
+]
