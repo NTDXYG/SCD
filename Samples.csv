@@ -1,0 +1,1075 @@
+dataset,index,original,extract,judge_label,judge_reason
+verilogeval_v2,34,"I would like you to implement a module named TopModule with the following
+interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  a   (8 bits)
+ - input  b   (8 bits)
+ - input  c   (8 bits)
+ - input  d   (8 bits)
+ - output min (8 bits)
+
+The module should find the minimum of the four input values. Unsigned
+numbers can be compared with standard comparison operators (a < b).","Find minimum of four input values.
+Compare unsigned numbers using standard comparison operators.",Complete,Preserves module I/O and the full functional requirement to compute the minimum of four unsigned 8-bit inputs; only formatting changed.
+resbench,30,"Implement a pipelined module to find the maximum value in a stream of 8-bit integers over 4 clock cycles, so it takes four 8-bit inputs. Use a 2-stage pipeline for comparison and selection.","Find maximum value in stream of 8-bit integers.
+Use 2-stage pipeline for comparison and selection.",Partial,"Preserves the main function and 2-stage pipeline, but loses the key detail that the module takes four 8-bit inputs over 4 clock cycles."
+verilogeval_v2,55,"I would like you to implement a module named TopModule with the following
+interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  a (8 bits)
+ - input  b (8 bits)
+ - output s (8 bits)
+ - output overflow
+
+Assume that you have two 8-bit 2's complement numbers, a[7:0] and b[7:0].
+The module should add these numbers to produce s[7:0]. Also compute
+whether a (signed) overflow has occurred.","Add numbers a and b to produce s.
+Compute whether (signed) overflow occurred.",Complete,"Preserves the module interface and core functional requirements: 8-bit inputs a,b, 8-bit sum s, and signed overflow detection."
+verilogeval_v2,104,"I would like you to implement a module named TopModule with the following
+interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  in
+ - output out
+
+The module should assign the output port to the same value as the input
+port combinationally.",Assign output port to input port combinationally.,Complete,Preserves the interface and combinational assignment requirement; no functional loss.
+verilogeval_v2,146,"I would like you to implement a module named TopModule with the following
+interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  in  (32 bits)
+ - output out (32 bits)
+
+The module should reverse the byte order of a 32-bit vector.",Reverse byte order of 32-bit vector.,Complete,Preserves the module interface and core functional requirement; only non-functional wording removed.
+verilogeval_v2,60,"I would like you to implement a module named TopModule with the following
+interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  clk
+ - input  reset
+ - input  in    (32 bits)
+ - output out   (32 bits)
+
+The module should examine each bit in the 32-bit input vector, and
+capture when the input signal changes from 1 in one clock cycle to 0 the
+next. ""Capture"" means that the output will remain 1 until the register is
+reset (active high synchronous reset). Assume all sequential logic is
+triggered on the positive edge of the clock.","Capture when input signal changes from 1 to 0.
+Output remains 1 until reset active high.
+Assume all sequential logic triggered on positive edge of clk.",Complete,Preserves all functional requirements and interface details; only formatting/non-functional text removed.
+resbench,7,Design a Verilog module that converts a 4-bit binary input into a 7-segment display code for a common anode display.,Convert 4-bit binary input to 7-segment display code for common anode display.,Complete,"All functional requirements are preserved: 4-bit input, 7-segment output, and common-anode display type."
+verilogeval_v2,116,"I would like you to implement a module named TopModule with the following
+interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  in  (256 bits)
+ - input  sel (  8 bits)
+ - output out
+
+The module should implement a 1-bit wide, 256-to-1 multiplexer. The 256
+inputs are all packed into a single 256-bit input vector. sel=0 should
+select in[0], sel=1 selects bits in[1], sel=2 selects bits in[2], etc.","Implement 1-bit wide, 256-to-1 multiplexer.
+If sel=0, output in[0]; if sel=1, output in[1]; if sel=2, output in[2]; etc.",Complete,Preserves all functional requirements: module I/O widths and 256-to-1 mux behavior with sel indexing.
+verilogeval_v2,112,"I would like you to implement a module named TopModule with the following
+interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  clk
+ - input  L
+ - input  q_in
+ - input  r_in
+ - output Q
+
+Consider this Verilog module ""full_module"":
+
+  module full_module (
+      input [2:0] r,
+      input L,
+      input clk,
+      output reg [2:0] q);
+
+    always @(posedge clk) begin
+      if (L) begin
+        q <= r;
+      end else begin
+        q <= {q[1] ^ q[2], q[0], q[2]};
+      end
+    end
+
+  endmodule
+
+Note that q[2:0] is three bits wide, representing three flip-flops that can be
+loaded from r when L is asserted. You want to factor full_module into a hierarchical
+design, flipflop and 2:1 multiplexer are in a submodule ""TopModule"", and that submodule
+will be instantiated three times in full_module code. Create the submodule called ""TopModule"".
+You do not have to provide the revised full_module.","Implement module TopModule with interface.
+- input clk
+- input L
+- input q_in
+- input r_in
+- output Q",Failed,"Missing the core functional behavior: the submodule must implement a flip-flop plus 2:1 mux behavior for hierarchical use, but the extraction only lists ports and omits the required logic and signal roles."
+verilogeval_v2,143,"I would like you to implement a module named TopModule with the following
+interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  vec  (3 bits)
+ - output outv (3 bits)
+ - output o2
+ - output o1
+ - output o0
+
+The module has one 3-bit input, then outputs the same vector, and also
+splits it into three separate 1-bit outputs. Connect output o0 to the
+input vector's position 0, o1 to position 1, etc.","Output same 3-bit input vector.
+Connect output o0 to position 0 of input vector.
+Connect output o1 to position 1 of input vector.
+Connect output o2 to position 2 of input vector.",Complete,Preserves the module interface and all functional requirements; only formatting was changed.
+verilogeval_v2,45,"I would like you to implement a module named TopModule with the following
+interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  clk
+ - input  d   (8 bits)
+ - output q   (8 bits)
+
+The module should include 8 D flip-flops. All DFFs should be triggered by
+the positive edge of clock.","Implement 8 D flip-flops.
+All DFFs triggered by positive edge of clk.",Complete,All functional requirements and interface details are preserved; only formatting/non-functional text removed.
+verilogeval_v2,38,"I would like you to implement a module named TopModule with the following
+interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  clk
+ - input  reset
+ - output q (4 bits)
+
+The module should implement a decade counter that counts 1 through 10,
+inclusive. Assume all sequential logic is triggered on the positive edge
+of the clock. The reset input is active high synchronous, and should
+reset the counter to 1.","Implement decade counter counts 1 through 10.
+Assume all sequential logic triggered on positive edge of clk.
+If reset active high, reset counter to 1.",Complete,"All functional requirements are preserved: module I/O, 4-bit q, positive-edge sequential logic, synchronous active-high reset to 1, and counting 1 through 10."
+verilogeval_v2,57,"I would like you to implement a module named TopModule with the following
+interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  clk
+ - input  x
+ - output z
+
+The module should implement a finite state machine with the following
+behavior. Input x goes to three different two-input gates: an XOR, an
+AND, and a OR gate. Each of the three gates is connected to the input of
+a D flip-flop and then the flip-flop outputs all go to a three-input
+NOR gate, whose output is Z. The second input of the XOR is its corresponding
+flip-flop's output, the second input of the AND is its corresponding
+flip-flop's complemented output, and finally the second input of the OR
+is its corresponding flip-flop's complementary output.
+
+Assume that the D flip-flops are initially reset to zero before the
+machine begins. Assume all sequential logic is triggered on the positive
+edge of the clock.","Implement finite state machine with following behavior.
+Input x goes to three two-input gates: XOR, AND, OR.
+Each gate connected to input of D flip-flop; flip-flop outputs go to three-input NOR gate.
+Second input of XOR is corresponding flip-flop output; second input of AND is corresponding flip-flop complemented output; second input of OR is corresponding flip-flop complementary output.
+D flip-flops initially reset to zero before machine begins.
+Sequential logic triggered on positive edge of clk.",Complete,"All functional requirements are preserved: module interface, gate connections, initial reset, and posedge clocking. Only formatting/commentary differs."
+verilogeval_v2,10,"I would like you to implement a module named TopModule with the following
+interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  p1a
+ - input  p1b
+ - input  p1c
+ - input  p1d
+ - input  p2a
+ - input  p2b
+ - input  p2c
+ - input  p2d
+ - output p1y
+ - output p2y
+
+The 7400-series integrated circuits are a series of digital chips with a
+few gates each. The 7420 is a chip with two 4-input NAND gates. The
+module should implement the same functionality as the 7420 chip.","Implement functionality of 7420 chip.
+Implement 4-input NAND gates.",Complete,Preserves the module interface and the key functional requirement: two 4-input NAND gates matching the 7420.
+verilogeval_v2,97,"I would like you to implement a module named TopModule with the following
+interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  d
+ - input  ena
+ - output q
+
+The module should impement a D latch using an always block.",Implement D latch using always block.,Complete,All functional requirements and port interface are preserved; only formatting/non-functional text removed.
+resbench,6,Implement a 2-to-4 decoder module that converts a 2-bit input into a one-hot 4-bit output.,Convert 2-bit input to one-hot 4-bit output.,Complete,Preserves the full functional requirement: a 2-to-4 decoder converting 2-bit input to one-hot 4-bit output.
+resbench,9,"Implement a Verilog module for a 3-state FSM that toggles between states A, B, and C on each clock cycle.","Toggle between states A, B, and C on each clock cycle.",Complete,"Preserves the core functional requirement: a 3-state FSM toggling among A, B, and C on each clock cycle."
+resbench,28,"Design a pipelined 8-bit multiplier with a 3-stage pipeline. The first stage should compute partial products, the second stage should accumulate them, and the third stage should handle the final sum.","Pipelined 8-bit multiplier.
+First stage computes partial products.
+Second stage accumulates partial products.
+Third stage handles final sum.",Complete,Preserves all functional requirements: 8-bit pipelined multiplier with the three specified pipeline stages; only formatting changed.
+resbench,25,Write a Verilog module that computes the bitwise NOT of an 8-bit input.,Computes bitwise NOT of 8-bit input.,Complete,Preserves the full functional requirement: an 8-bit input and its bitwise NOT output.
+resbench,46,"Implement a simple Caesar cipher module that shifts an 8-bit input by a constant value (e.g., 3) modulo 256.","Implement simple Caesar cipher.
+Shift 8-bit input by constant value (3) modulo 256.",Complete,Preserves the core functional requirement: 8-bit input/output and constant shift by 3 modulo 256; non-functional text removed.
+resbench,33,"Implement a Verilog module that computes y = x^3 + 3x^2 + 3x + 1, where x is a signed 8-bit integer and y is a signed 24-bit integer.",Computes y = x^3 + 3x^2 + 3x + 1.,Complete,"Preserves the full functional spec: signed 8-bit input, signed 24-bit output, and the exact polynomial computation."
+verilogeval_v2,19,"I would like you to implement a module named TopModule with the following
+interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  scancode (16 bits)
+ - output left
+ - output down
+ - output right
+ - output up
+
+The module should process scancodes from a PS/2 keyboard for a game.
+Given the last two bytes of scancodes received, you need to indicate
+whether one of the arrow keys on the keyboard have been pressed. This
+involves a fairly simple mapping, which can be implemented as a case
+statement (or if-elseif) with four cases.
+
+  Scancode[15:0] | Arrow key
+  16'he06b       | left arrow
+  16'he072       | down arrow
+  16'he074       | right arrow
+  16'he075       | up arrow
+  Anything else  | none
+
+Your circuit has one 16-bit input, and four outputs. Build this circuit
+that recognizes these four scancodes and asserts the correct output.","Process scancodes from PS/2 keyboard.
+Last two bytes of scancodes indicate whether one of arrow keys pressed.
+- If scancode[15:0] == 16'he06b, output left = 1; left = 0 otherwise.
+- If scancode[15:0] == 16'he072, output down = 1; down = 0 otherwise.
+- If scancode[15:0] == 16'he074, output right = 1; right = 0 otherwise.
+- If scancode[15:0] == 16'he075, output up = 1; up = 0 otherwise.
+- For anything else scancode, output none.",Partial,"Preserves the key scancode-to-arrow mapping, but contains residual non-functional text and unclear/incorrect wording such as 'output none' instead of specifying all outputs deasserted for other scancodes."
+verilogeval_v2,20,"I would like you to implement a module named TopModule with the following
+interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  a
+ - input  b
+ - output out
+
+The module should implement a 2-input AND gate.","Implement 2-input AND gate.
+Output out = a AND b.",Complete,All functional requirements and interface details are preserved; only formatting/non-functional text removed.
+resbench,29,Design a pipelined accumulator that sums a stream of 8-bit inputs over 4 clock cycles. Use a 2-stage pipeline to improve throughput.,Pipelined accumulator sums stream of 8-bit inputs over 4 clock cycles.,Failed,Missing key functional detail: the required 2-stage pipeline and 4-clock-cycle accumulation behavior are not fully preserved in a code-guiding way.
+resbench,2,"Design a Verilog module that implements a 4-to-1 multiplexer using only basic logic gates (AND, OR, NOT).","Implement 4-to-1 multiplexer using basic logic gates (AND, OR, NOT).",Complete,"Preserves the full functional requirement: a 4-to-1 multiplexer implemented only with AND, OR, and NOT gates."
+resbench,1,"Implement a Verilog module that computes the parity of an 8-bit input vector. The output should be 1 if the number of '1's in the input is odd, and 0 otherwise.","Computes parity of 8-bit input vector.
+If number '1's odd, output 1; otherwise output 0.",Complete,"All functional requirements are preserved: 8-bit input, parity computation, and odd/even output behavior. Non-functional wording removed."
+resbench,55,"Implement a Verilog module that calculates the air quality index (AQI) based on three 8-bit inputs representing PM2.5, PM10, and NO2 concentrations. The AQI is calculated as: AQI = max(PM2.5, PM10, NO2) * 0.5 + min(PM2.5, PM10, NO2) * 0.3 + (PM2.5 + PM10 + NO2) * 0.2.","Calculates air quality index (AQI) based on inputs PM2.5, PM10, and NO2.
+AQI = max(PM2.5, PM10, NO2) * 0.5 + min(PM2.5, PM10, NO2) * 0.3 + (PM2.5 + PM10 + NO2) * 0.2",Complete,All functional requirements and the AQI formula are preserved; only formatting/non-functional text is present.
+resbench,4,Implement a Verilog module that converts a 4-bit binary number to its 4-bit Gray code equivalent.,Convert 4-bit binary number to 4-bit Gray code equivalent.,Complete,Preserves the full functional requirement: a Verilog module converting 4-bit binary to 4-bit Gray code.
+verilogeval_v2,107,"I would like you to implement a module named TopModule with the following
+interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  clk
+ - input  resetn
+ - input  in
+ - output out
+
+The module should implement a shift register with four D flops. Assume
+all sequential logic is triggered on the positive edge of the clock.
+Reset is active-low synchronous resettable.","Implement shift register with four D flops.
+Assume sequential logic triggered on positive edge of clk.
+If resetn active low, reset all flops.",Partial,"Preserves the main interface and shift-register behavior, but omits the exact module name TopModule and loses the important detail that reset is synchronous."
+verilogeval_v2,119,"I would like you to implement a module named TopModule with the following
+interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  a   (100 bits)
+ - input  b   (100 bits)
+ - input  sel
+ - output out (100 bits)
+
+The module should implement a 2-1 multiplexer. When sel=0, choose a. When
+sel=1, choose b.","Implement 2-1 multiplexer.
+If sel = 0, output a; if sel = 1, output b.",Complete,All functional requirements and the full interface are preserved; only formatting/non-functional text was removed.
+verilogeval_v2,130,"I would like you to implement a module named TopModule with the following
+interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  clk
+ - input  reset
+ - input  data
+ - output start_shifting
+
+The module should implement a finite-state machine that searches for the
+sequence 1101 in an input bit stream. When the sequence is found, it
+should set start_shifting to 1, forever, until reset. Reset is active
+high synchronous. Assume all sequential logic is triggered on the
+positive edge of the clock.","Implement finite-state machine searching for sequence 1101 in input bit stream.
+When sequence found, set start_shifting to 1.
+Reset active high synchronous.
+Assume all sequential logic triggered on positive edge of clk.",Complete,All functional requirements and interface signals are preserved; only formatting/non-functional wording removed.
+verilogeval_v2,137,"I would like you to implement a module named TopModule with the following
+interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  clk
+ - input  load
+ - input  ena
+ - input  amount (2 bits)
+ - input  data (64 bits)
+ - output q (64 bits)
+
+The module should implement a 64-bit arithmetic shift register, with
+synchronous load. The shifter can shift both left and right, and by 1 or
+8 bit positions, selected by ""amount."" Assume the right shit is an
+arithmetic right shift.
+
+Signals are defined as below:
+
+  (1) load: Loads shift register with data[63:0] instead of shifting.
+       Active high.
+  (2) ena: Chooses whether to shift. Active high.
+  (3) amount: Chooses which direction and how much to shift.
+      (a) 2'b00: shift left by 1 bit.
+      (b) 2'b01: shift left by 8 bits.
+      (c) 2'b10: shift right by 1 bit.
+      (d) 2'b11: shift right by 8 bits.
+  (4) q: The contents of the shifter.","Implement 64-bit arithmetic shift register.
+Synchronous load data[63:0].
+Shift direction selected by amount:
+- 2'b00: shift left by 1 bit
+- 2'b01: shift left by 8 bits
+- 2'b10: shift right by 1 bit
+- 2'b11: shift right by 8 bits
+Signals:
+- load: loads shift register with data[63:0]
+- ena: chooses whether to shift
+- amount: chooses direction and amount of shift
+- q: contents of shifter",Complete,"All functional requirements are preserved: module interface, 64-bit arithmetic shift register behavior, synchronous load, enable, and all amount encodings."
+verilogeval_v2,11,"I would like you to implement a module named TopModule with the following
+interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  p1a
+ - input  p1b
+ - input  p1c
+ - input  p1d
+ - input  p1e
+ - input  p1f
+ - input  p2a
+ - input  p2b
+ - input  p2c
+ - input  p2d
+ - output p1y
+ - output p2y
+
+The 7458 is a chip with four AND gates and two OR gates. Implement a
+module with the same functionality as the 7458 chip. It has 10 inputs and
+2 outputs. You may choose to use an `assign` statement to drive each of
+the output wires, or you may choose to declare (four) wires for use as
+intermediate signals, where each internal wire is driven by the output of
+one of the AND gates.
+
+In this circuit, p1y should be the OR of two 3-input AND gates: one that
+ANDs p1a, p1b, and p1c, and the second that ANDs p1d, p1e, and p1f. The
+output p2y is the OR of two 2-input AND gates: one that ANDs p2a and p2b,
+and the second that ANDs p2c and p2d.","Implement functionality of 7458 chip.
+- p1y: OR of two 3-input AND gates: one AND p1a, p1b, p1c, second AND p1d, p1e, p1f.
+- p2y: OR of two 2-input AND gates: one AND p2a, p2b, second AND p2c, p2d.",Complete,"All functional requirements are preserved: full port list, 7458 functionality, and exact logic for p1y and p2y. Non-functional wording removed."
+resbench,31,Implement a 4-tap pipelined FIR filter with 8-bit coefficients and 8-bit input data. Use a 3-stage pipeline to compute the filter output.,"Implement 4-tap pipelined FIR filter.
+Use 3-stage pipeline to compute filter output.",Complete,All functional requirements are preserved; only minor formatting changed.
+verilogeval_v2,12,"I would like you to implement a module named TopModule with the following
+interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  a
+ - input  b
+ - output out_assign
+ - output out_alwaysblock
+
+The module should implement an AND gate using both an assign statement
+and a combinational always block.",Implement AND gate using assign statement and combinational always block.,Complete,All functional requirements and interface details are preserved; only non-functional phrasing removed.
+resbench,38,Implement a Verilog module to compute the ReLU activation function.,Compute ReLU activation function.,Partial,"Preserves the core function, but omits important implementation details like module/interface specifics and input/output behavior."
+verilogeval_v2,84,"I would like you to implement a module named TopModule with the following
+interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  a
+ - input  b
+ - output sum
+ - output cout
+
+The module should implement a half adder. A half adder adds two bits
+(with no carry-in) and produces a sum and carry-out.","Implement half adder.
+Add two bits a and b.
+Output sum as result of a XOR b.
+Output cout as result of a AND b.",Complete,All functional requirements are preserved: module I/O and half-adder behavior are fully specified; only harmless explanatory formatting remains.
+verilogeval_v2,142,"I would like you to implement a module named TopModule with the following
+interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  x3
+ - input  x2
+ - input  x1
+ - output f
+
+The module should implement a combinational circuit for the following
+truth table:
+
+  x3 | x2 | x1 | f
+  0  | 0  | 0  | 0
+  0  | 0  | 1  | 0
+  0  | 1  | 0  | 1
+  0  | 1  | 1  | 1
+  1  | 0  | 0  | 0
+  1  | 0  | 1  | 1
+  1  | 1  | 0  | 0
+  1  | 1  | 1  | 1","Implement combinational circuit for truth table.
+If x3 = 0, x2 = 0, x1 = 0, output f = 0.
+If x3 = 0, x2 = 0, x1 = 1, output f = 0.
+If x3 = 0, x2 = 1, x1 = 0, output f = 1.
+If x3 = 0, x2 = 1, x1 = 1, output f = 1.
+If x3 = 1, x2 = 0, x1 = 0, output f = 0.
+If x3 = 1, x2 = 0, x1 = 1, output f = 1.
+If x3 = 1, x2 = 1, x1 = 0, output f = 0.
+If x3 = 1, x2 = 1, x1 = 1, output f = 1.",Complete,All functional requirements are preserved: module interface inputs/outputs and full truth table for combinational behavior.
+resbench,32,"Write a Verilog module that computes y = x^2 + 2x + 1, where x is a signed 8-bit integer and y is a signed 16-bit integer.",Computes y = x^2 + 2x + 1.,Complete,"Preserves the full functional specification including input/output widths, signedness, and the exact equation."
+resbench,13,"Write a Verilog module to compute the integer square root of x, where x is a signed 16-bit integer and the output y is a signed 8-bit integer.",Compute integer square root of x.,Complete,All functional requirements and bit widths are preserved; extra text is minimal.
+resbench,34,"Design a Verilog module that computes y= x^2 - x - 6, where x is a signed 8-bit integer and y is a signed 16-bit integer.",Computes y = x^2 - x - 6.,Complete,"Preserves the full functional requirement including signed 8-bit x, signed 16-bit y, and the exact computation y = x^2 - x - 6."
+verilogeval_v2,122,"I would like you to implement a module named TopModule with the following
+interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  in
+ - output out
+
+The module should implement a NOT gate.","Implement NOT gate.
+Output out = NOT in.",Complete,All functional requirements are preserved; only formatting/non-functional text was removed.
+resbench,16,"Write a Verilog module that computes y = a^b, where a is a signed 8-bit integer, b is a signed 4-bit integer, and y is a signed 16-bit integer.",Computes y = a^b.,Complete,"Preserves all functional requirements: signed widths for a, b, y and computes y = a^b."
+resbench,37,Implement a Verilog module to multiply a 4x4 matrix by a 4x1 vector. The output should be a 4x1 vector. The input and output should be flattened.,"Multiply 4x4 matrix by 4x1 vector.
+Output is 4x1 vector.",Complete,All functional requirements are preserved; only formatting/non-functional text was removed.
+resbench,44,"Write a Verilog module to compute the present value of a future amount. The module takes a 16-bit future amount, an 8-bit annual interest rate (in percent), and an 8-bit number of periods, and outputs a 16-bit present value computed as future_amount / (1 + rate/100)^n using fixed-point arithmetic.","Compute present value of future amount.
+Output future_amount / (1 + rate/100)^n using fixed-point arithmetic.",Complete,"All functional requirements are preserved: inputs, output, formula, and fixed-point arithmetic are included; only non-functional formatting was removed."
+resbench,52,"Implement a Verilog module that calculates the wavelength of electromagnetic radiation using the formula  = c / f, where c is the speed of light approximated as 300 m/MHz. The module takes an 8-bit frequency input (in MHz) and outputs an 8-bit wavelength value (in meters). For frequency equal to 0, the output should be 0.","Calculates wavelength of electromagnetic radiation.
+= c / f
+If frequency = 0, output = 0.",Complete,"Preserves the functional requirements: 8-bit frequency input, 8-bit wavelength output, formula c/f with c approximated as 300 m/MHz, and zero-frequency handling."
+verilogeval_v2,128,"I would like you to implement a module named TopModule with the following
+interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  clk
+ - input  reset
+ - input  data
+ - input  done_counting
+ - input  ack
+ - output shift_ena
+ - output counting
+ - output done
+
+The module should implement a timer that:
+
+  (1) is started when a particular pattern (1101) is detected,
+  (2) shifts in 4 more bits to determine the duration to delay,
+  (3) waits for the counters to finish counting, and
+  (4) notifies the user and waits for the user to acknowledge the timer.
+
+In this problem, implement just the finite-state machine that controls
+the timer. The data path (counters and some comparators) are not included
+here.
+
+The serial data is available on the data input pin. When the pattern 1101
+is received, the state machine must then assert output shift_ena for
+exactly 4 clock cycles. After that, the state machine asserts its
+counting output to indicate it is waiting for the counters, and waits
+until input done_counting is high.At that point, the state machine must
+assert done to notify the user the timer has timed out, and waits until
+input ack is 1 before being reset to look for the next occurrence of the
+start sequence (1101). The state machine should have a active high
+synchronous reset, setting the state to where it begins searching for the
+input sequence 1101. Assume all sequential logic is triggered on the
+positive edge of the clock.","Implement timer with following interface.
+- Start timer when pattern 1101 detected.
+- Shift in 4 more bits to determine duration.
+- Wait for counters to finish counting.
+- Notify user and wait for user acknowledgment.
+- Assert output shift_ena for exactly 4 clock cycles after pattern 1101 received.
+- Assert counting output to indicate waiting for counters.
+- Assert done to notify timer timed out, wait for ack to be 1 before resetting.
+- Active high synchronous reset to begin searching for input sequence 1101.",Complete,All functional requirements from the original are preserved; only formatting/non-functional wording was removed.
+resbench,14,"Implement a Verilog module to generate the Fibonacci sequence up to n terms, where n is a signed 8-bit integer and each Fibonacci number is a signed 16-bit integer.","Generate Fibonacci sequence up to n terms.
+Each Fibonacci number is a signed 16-bit integer.",Complete,"Preserves the key functional requirements: n is signed 8-bit, output is n Fibonacci terms, each 16-bit signed."
+verilogeval_v2,1,"I would like you to implement a module named TopModule with the following
+interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  x (4 bits)
+ - output f
+
+The module should implement the function f shown in the Karnaugh map
+below.
+
+             x[0]x[1]
+x[2]x[3]  00  01  11  10
+  00     | 1 | 0 | 0 | 1 |
+  01     | 0 | 0 | 0 | 0 |
+  11     | 1 | 1 | 1 | 0 |
+  10     | 1 | 1 | 0 | 1 |","Implement function f using Karnaugh map.
+x[0]x[1]
+x[2]x[3]  00  01  11  10
+  00     | 1 | 0 | 0 | 1 |
+  01     | 0 | 0 | 0 | 0 |
+  11     | 1 | 1 | 1 | 0 |
+  10     | 1 | 1 | 0 | 1 |",Complete,"Preserves module interface, bit widths, and the full Karnaugh map needed to derive the function; only formatting fluff removed."
+resbench,43,"Implement a Verilog module that calculates the Dividend Discount Model (ddm) value of a stock. The inputs are the expected dividend (16-bit unsigned integer), required rate of return (8-bit fixed-point representation), and growth rate (8-bit fixed-point representation). The ddm formula is given as: ddm Value = Expected Dividend / (Required Rate of Return - Growth Rate), where the required rate of return and growth rate are expressed as fractions (e.g., an 8-bit fixed-point value of 128 corresponds to 0.5). Ensure the module handles cases where the required rate of return is equal to or less than the growth rate to avoid division by zero or negative results. The output ddm value should be a 32-bit unsigned integer.","Calculates Dividend Discount Model (ddm) value.
+ddm Value = Expected Dividend / (Required Rate of Return - Growth Rate).
+If required rate of return equal to or less than growth rate, avoid division by zero or negative results.",Complete,"All functional requirements are preserved: inputs, formula, fixed-point interpretation, invalid-case handling, and 32-bit output."
+verilogeval_v2,35,"I would like you to implement a module named TopModule with the following
+interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  clk
+ - input  load
+ - input  data (256 bits)
+ - output q (256 bits)
+
+The module should implemement a ""game"" played on a two-dimensional grid
+of cells, where each cell is either 1 (alive) or 0 (dead). At each time
+step, each cell changes state depending on how many neighbours it has:
+
+  (1) 0-1 neighbour: Cell becomes 0.
+  (2) 2 neighbours: Cell state does not change.
+  (3) 3 neighbours: Cell becomes 1.
+  (4) 4+ neighbours: Cell becomes 0.
+
+The game is formulated for an infinite grid. In this circuit, we will use
+a 16x16 grid. To make things more interesting, we will use a 16x16
+toroid, where the sides wrap around to the other side of the grid. For
+example, the corner cell (0,0) has 8 neighbours: (15,1), (15,0), (15,15),
+(0,1), (0,15), (1,1), (1,0), and (1,15). The 16x16 grid is represented by
+a length 256 vector, where each row of 16 cells is represented by a
+sub-vector: q[15:0] is row 0, q[31:16] is row 1, etc.
+
+  (1) load: Loads data into q at the next clock edge, for loading initial
+       state. Active high synchronous.
+  (2) q: The 16x16 current state of the game, updated every clock cycle.
+
+The game state should advance by one timestep every clock cycle. Assume
+all sequential logic is triggered on the positive edge of the clock.","Implements ""game"" on two-dimensional grid.
+Each cell changes state based on neighbours:
+- 0-1 neighbour: cell becomes 0.
+- 2 neighbours: cell state does not change.
+- 3 neighbours: cell becomes 1.
+- 4+ neighbours: cell becomes 0.
+Use 16x16 grid.
+Input data loads into q at next clock edge for loading initial state.
+Update q every clock cycle.
+Advance game state by one timestep every clock cycle.",Complete,"All functional requirements are preserved: module interface, 16x16 toroidal grid, Game of Life rules, synchronous load, and per-clock state update. Non-functional wording removed."
+resbench,26,Implement a Verilog module that performs a circular rotate left on an 8-bit input by a variable amount.,Perform circular rotate left on 8-bit input.,Partial,"Core function preserved, but the variable rotate amount requirement is missing, which can affect code generation."
+verilogeval_v2,145,"I would like you to implement a module named TopModule with the following
+interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  in  (100 bits)
+ - output out (100 bits)
+
+The module should reverse the bit ordering of the input and write to the
+output.","Reverse bit ordering of input.
+Write to output.",Complete,All functional requirements and port widths are preserved; only non-functional wording was removed.
+resbench,36,"Implement a Verilog module that computes y= (a+b)^2 - (a-b)^2, where a and b are signed 8-bit integers, and y is a signed 16-bit integer.",Computes y = (a + b)^2 - (a - b)^2.,Complete,"Preserves the full functional requirement, including signed 8-bit inputs and signed 16-bit output."
+verilogeval_v2,21,"Consider the following adder-subtractor with a zero flag:
+
+  synthesis verilog_input_version verilog_2001
+  module TopModule (
+      input do_sub,
+      input [7:0] a,
+      input [7:0] b,
+      output reg [7:0] out,
+      output reg result_is_zero
+  );
+
+      always @(*) begin
+          case (do_sub)
+            0: out = a+b;
+            1: out = a-b;
+          endcase
+
+          if (~out)
+              result_is_zero = 1;
+      end
+
+  endmodule
+
+Unfortunately, this module has a bug. Implement a new version of this
+module that fixes the bug.","Adder-subtractor with zero flag.
+If do_sub = 0, output = a + b.
+If do_sub = 1, output = a - b.
+If ~out, result_is_zero = 1.",Complete,Preserves the module’s functional behavior and interface; only non-functional wording removed.
+verilogeval_v2,17,"I would like you to implement a module named TopModule with the following
+interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  a
+ - input  b
+ - input  sel_b1
+ - input  sel_b2
+ - output out_assign
+ - output out_always
+
+The module should implement a 2-to-1 mux that chooses between a and b.
+Choose b if both sel_b1 and sel_b2 are true. Otherwise, choose a. Do the
+same twice, once using assign statements and once using a procedural if
+statement.","Implement 2-to-1 mux.
+If sel_b1 AND sel_b2 true, out_assign = b; else out_assign = a.
+Use assign statements and procedural if statement.",Complete,"Preserves module I/O and the mux behavior, including the condition sel_b1 && sel_b2 and the requirement to implement it both with assign and procedural if."
+resbench,3,"Write a Verilog module that computes the majority function of three 1-bit inputs. The output should be 1 if at least two inputs are 1, and 0 otherwise.","Computes majority function of three 1-bit inputs.
+Output 1 if at least two inputs are 1; otherwise output 0.",Complete,All functional requirements are preserved; only formatting/extra prompt text removed.
+resbench,8,"Design a 4-to-2 priority encoder module that outputs the binary code of the highest-order '1' in a 4-bit input. If no input is high, the output should be 0.","4-to-2 priority encoder outputs binary code of highest-order '1' in 4-bit input.
+If no input high, output 0.",Complete,All functional requirements are preserved; only formatting/comments were removed.
+verilogeval_v2,49,"I would like you to implement a module named TopModule with the following
+interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  clk
+ - input  d
+ - output q
+
+A dual-edge triggered flip-flop is triggered on both edges of the clock.
+However, FPGAs don't have dual-edge triggered flip-flops, and using an
+always @(posedge clk or negedge clk) is not accepted as a legal
+sensitivity list. Build a circuit that functionally behaves like a
+dual-edge triggered flip-flop.","Implement dual-edge triggered flip-flop.
+Trigger on both edges of clk.
+Use always @(posedge clk or negedge clk) as sensitivity list.",Partial,"Preserves the main functional requirement, but incorrectly includes the forbidden always @(posedge clk or negedge clk) sensitivity list, which conflicts with the original constraints."
+resbench,50,"Implement a Verilog module to calculate the kinetic energy of an object using the formula KE = (1/2) * m * v^2. The module takes an 8-bit mass (in kilograms) and an 8-bit velocity (in m/s) as inputs, and outputs a 16-bit kinetic energy value.",Calculate kinetic energy using formula KE = (1/2) * m * v^2.,Complete,"Preserves the module’s inputs, output width, and kinetic energy formula; non-functional wording removed."
+verilogeval_v2,151,"I would like you to implement a module named TopModule with the following
+interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  in  (8 bits)
+ - output out (8 bits)
+
+The module should reverse the bit ordering of the input port and write
+the result to the output port.","Reverse bit ordering of input port.
+Output result of in reversed.",Complete,Preserves module I/O width and the core functional requirement to reverse input bit order to the output.
+resbench,42,"Design a Verilog module that computes the compound interest A = P 脳 ( 1 + r )^n,  where P is the principal amount (16-bit unsigned integer),  r is the interest rate (8-bit fixed-point representation), and  n is the number of compounding periods (8-bit unsigned integer). The output  A should be a 32-bit unsigned integer.",Computes compound interest A = P * (1 + r)^n.,Complete,"All functional requirements are preserved: inputs, bit widths, output width, and compound interest formula. Non-functional wording removed."
+resbench,21,Write a Verilog module that computes the modulo of two 8-bit unsigned integers. The module should output the remainder after dividing a by b. Assume b is non-zero.,"Computes modulo of two 8-bit unsigned integers.
+Output remainder after dividing a by b.",Complete,All functional requirements are preserved; only minor formatting fluff remains.
+resbench,54,"Implement a Verilog module that calculates the heat index (feels-like temperature) using a polynomial model. The heat index formula is given as: Heat Index = C1 + C2*T + C3*R + C4*T*R + C5*T^2 + C6*R^2 + C7*T^2*R + C8*T*R^2 + C9*T^2*R^2, where T is the temperature in Celsius and R is the relative humidity in percentage. The constants C1 through C9 are 16-bit signed integer coefficients that define the model. The module takes T and R as 8-bit unsigned inputs, along with nine 16-bit signed coefficients (C1 to C9), and produces a 16-bit signed output representing the computed heat index.","Calculates heat index using polynomial model.
+Heat Index = C1 + C2*T + C3*R + C4*T*R + C5*T^2 + C6*R^2 + C7*T^2*R + C8*T*R^2 + C9*T^2*R^2",Partial,"Core polynomial formula and I/O widths are preserved, but the extraction omits the nine 16-bit signed coefficient inputs (C1-C9), which are essential for implementation."
+verilogeval_v2,71,"I would like you to implement a module named TopModule with the following
+interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  clk
+ - input  reset
+ - input  in
+ - output out
+
+The module should implement a Moore state machine with the following
+state transition table with one input, one output, and four states.
+Include a synchronous active high reset that resets the FSM to state A.
+Assume all sequential logic is triggered on the positive edge of the
+clock.
+
+  State | Next state in=0, Next state in=1 | Output
+  A     | A, B                             | 0
+  B     | C, B                             | 0
+  C     | A, D                             | 0
+  D     | C, B                             | 1","Implement Moore state machine with state transition table.
+Synchronous active high reset resets FSM to state A.
+Assume sequential logic triggered on positive edge of clk.",Partial,"Core FSM/reset requirements are preserved, but the extraction omits the full state transition table and output behavior for states A-D, which is significant for code generation."
+verilogeval_v2,101,"I would like you to implement a module named TopModule with the following
+interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  in1
+ - input  in2
+ - output out
+
+The module should implement a 2-input NOR gate.","Implement 2-input NOR gate.
+Output out = NOT (in1 OR in2).",Complete,All functional requirements are preserved: module interface signals and 2-input NOR behavior. Non-functional wording removed.
+resbench,47,"Implement a modular addition cipher module that adds a fixed key (e.g., 5) to an 8-bit input modulo 256.",Adds fixed key (5) to 8-bit input modulo 256.,Complete,"Functional requirement preserved: 8-bit input, fixed key 5, modulo-256 addition; only fluff removed."
+resbench,45,Create a Verilog module that converts an amount from one currency to another using a fixed exchange rate. Inputs include the original currency amount (32-bit unsigned integer) and the exchange rate (16-bit fixed-point). Output the converted amount as a 32-bit unsigned integer.,"Convert amount from one currency to another using fixed exchange rate.
+Output converted amount as 32-bit unsigned integer.",Complete,All functional requirements are preserved; only formatting and non-functional wording were removed.
+resbench,49,Implement a Verilog module that calculates the displacement of an object in free-fall using the formula d = (g * t^2) / 2. Assume g is approximated as 10 m/s and the time (t) is provided as an 8-bit unsigned integer (in seconds). The output is a 16-bit unsigned displacement value (in meters).,Calculates displacement d using formula d = (g * t^2) / 2.,Complete,"Preserves the formula, fixed gravity approximation, 8-bit unsigned time input, and 16-bit unsigned displacement output; only non-functional wording removed."
+resbench,41,"Implement a Verilog module to perform 2D convolution on a 3x3 matrix with a 2x2 kernel, so no padding is needed here. The output should be a 2x2 matrix. The input image, kernel and output should be flattened.","Perform 2D convolution on 3x3 matrix with 2x2 kernel.
+Output 2x2 matrix.
+Input image, kernel, output flattened.",Complete,"Preserves all functional requirements: 3x3 input, 2x2 kernel, 2D convolution, no padding implied by dimensions, 2x2 flattened output."
+verilogeval_v2,136,"I would like you to implement a module named TopModule with the following
+interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  clk,
+ - input  load,
+ - input  data (512 bits)
+ - output q    (512 bits)
+
+The module should implement Rule 90, a one-dimensional cellular automaton
+with interesting properties. The rules are simple. There is a
+one-dimensional array of cells (on or off). At each time step, the next
+state of each cell is the XOR of the cell's two current neighbours:
+
+  Left | Center | Right | Center's next state
+  1    | 1      | 1     | 0
+  1    | 1      | 0     | 1
+  1    | 0      | 1     | 0
+  1    | 0      | 0     | 1
+  0    | 1      | 1     | 1
+  0    | 1      | 0     | 0
+  0    | 0      | 1     | 1
+  0    | 0      | 0     | 0
+
+In this circuit, create a 512-cell system (q[511:0]), and advance by one
+time step each clock cycle. The load input indicates the state of the
+system should be loaded with data[511:0]. Assume the boundaries (q[-1]
+and q[512]) are both zero (off). Assume all sequential logic is triggered
+on the positive edge of the clock.","Implement one-dimensional array of cells (on or off).
+At each time step, next state of each cell is XOR of cell's two current neighbours.
+- Left: q[0] = 1, q[1] = 0, q[2] = 1, q[3] = 0, q[4] = 1, q[5] = 0, q[6] = 1, q[7] = 0, q[8] = 1, q[9] = 0, q[10] = 1, q[11] = 0, q[12] = 1, q[13] = 0, q[14] = 1, q[15] = 0, q[16] = 1, q[17] = 0, q[18] = 1, q[19] = 0, q[20] = 1, q[21] = 0, q[22] =",Failed,"Extraction is truncated and corrupts the functional spec with a long incorrect bit pattern, omitting key behavior details like load on posedge and zero boundary handling."
+resbench,51,"Implement a Verilog module that computes the gravitational potential energy of an object using the formula PE = m * g * h. Assume g is approximated as 10 m/s. The module takes an 8-bit mass (in kilograms) and an 8-bit height (in meters) as inputs, and outputs a 16-bit potential energy value.","Computes gravitational potential energy.
+PE = m * g * h.",Complete,"All functional requirements are preserved: inputs, output width, and formula with g approximated as 10 are included."
+verilogeval_v2,109,"I would like you to implement a module named TopModule with the following
+interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  y (3 bits)
+ - input  w
+ - output Y1
+
+The module should implement the state machine shown below:
+
+  A (0) --0--> B
+  A (0) --1--> A
+  B (0) --0--> C
+  B (0) --1--> D
+  C (0) --0--> E
+  C (0) --1--> D
+  D (0) --0--> F
+  D (0) --1--> A
+  E (1) --0--> E
+  E (1) --1--> D
+  F (1) --0--> C
+  F (1) --1--> D
+
+The FSM should be implemented using three flip-flops and state codes
+y = 000, 001, ..., 101 for states A, B, ..., F, respectively. Implement
+just the next-state logic for y[1]. The output Y1 is y[1].","Implement state machine with three flip-flops and state codes.
+States: 
+- A (0) --0--> B
+- A (0) --1--> A
+- B (0) --0--> C
+- B (0) --1--> D
+- C (0) --0--> E
+- C (0) --1--> D
+- D (0) --0--> F
+- D (0) --1--> A
+- E (1) --0--> E
+- E (1) --1--> D
+- F (1) --0--> C
+- F (1) --1--> D
+Output Y1 = y[1].",Complete,"All functional requirements are preserved: module interface, FSM transitions, 3-bit state encoding, next-state logic for y[1], and Y1 assignment."
+resbench,5,"Design a Verilog module that compares two 4-bit numbers and outputs 1 if they are equal, and 0 otherwise.","Compares two 4-bit numbers.
+Output 1 if numbers equal; otherwise output 0.",Complete,"Preserves the full functional requirement: compare two 4-bit inputs and output 1 when equal, else 0."
+verilogeval_v2,5,"I would like you to implement a module named TopModule with the following
+interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  clk
+ - input  resetn
+ - input  x
+ - input  y
+ - output f
+ - output g
+
+Consider a finite state machine that is used to control some type of
+motor. The FSM has inputs x and y, which come from the motor, and
+produces outputs f and g, which control the motor. There is also a clock
+input called clk and a reset input (synchronous, active low) called
+resetn. The FSM has to work as follows. As long as the reset input is
+asserted, the FSM stays in a beginning state, called state A. When the
+reset signal is de-asserted, then after the next clock edge the FSM has
+to set the output f to 1 for one clock cycle. Then, the FSM has to
+monitor the x input. When x has produced the values 1, 0, 1 in three
+successive clock cycles, then g should be set to 1 on the following clock
+cycle. While maintaining g = 1 the FSM has to monitor the y input. If y
+has the value 1 within at most two clock cycles, then the FSM should
+maintain g = 1 permanently (that is, until reset). But if y does not
+become 1 within two clock cycles, then the FSM should set g = 0
+permanently (until reset). Assume all sequential logic is triggered on
+the positive edge of the clock.","Finite state machine control motor.
+If resetn asserted, stay in state A.
+If resetn de-asserted, set f to 1 on next clock edge.
+Monitor x; if x = 1, 0, 1 in three consecutive clock cycles, set g to 1.
+Maintain g = 1 if y = 1 within at least two clock cycles; if y does not become 1, set g = 0.",Partial,"Captures the main FSM behavior, but loses key timing details: synchronous active-low reset, exact one-cycle pulse for f, g asserted on the following clock after x=1,0,1, and y must become 1 within at most two clock cycles while g is 1."
+verilogeval_v2,120,"I would like you to implement a module named TopModule with the following
+interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  a   (16 bits)
+ - input  b   (16 bits)
+ - input  c   (16 bits)
+ - input  d   (16 bits)
+ - input  e   (16 bits)
+ - input  f   (16 bits)
+ - input  g   (16 bits)
+ - input  h   (16 bits)
+ - input  i   (16 bits)
+ - input  sel ( 4 bits)
+ - output out (16 bits)
+
+The module should implement a 16-bit wide, 9-to-1 multiplexer. sel=0
+chooses a, sel=1 chooses b, etc. For the unused cases (sel=9 to 15), set
+all output bits to '1'.","Implement 16-bit wide, 9-to-1 multiplexer.
+If sel=0, output a; 
+If sel=1, output b; 
+If sel=2, output c; 
+If sel=3, output d; 
+If sel=4, output e; 
+If sel=5, output f; 
+If sel=6, output g; 
+If sel=7, output h; 
+If sel=8, output i; 
+If sel=9 to 15, set all output bits to '1'.",Complete,"All ports and functional behavior, including default all-ones for sel 9-15, are preserved."
+resbench,56,Implement a solar radiation averaging module that computes the average of eight hourly 8-bit solar radiation measurements.,Computes average of eight hourly 8-bit solar radiation measurements.,Complete,Preserves the core functional requirement: average of eight hourly 8-bit solar radiation measurements.
+resbench,10,"Design a Verilog module for a traffic light controller FSM with states RED, YELLOW, and GREEN.","Design traffic light controller FSM with states RED, YELLOW, GREEN.",Complete,"Preserves the core functional requirement: a traffic light controller FSM with states RED, YELLOW, and GREEN; no significant information loss."
+verilogeval_v2,67,"I would like you to implement a module named TopModule with the following
+interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  clk
+ - input  reset
+ - input  j
+ - input  k
+ - output out
+
+The module should implement a Moore state machine with two states, two
+inputs, and one output according to diagram described below. Reset is an
+active-high synchronous reset to state OFF.
+
+  OFF (out=0) --j=0--> OFF
+  OFF (out=0) --j=1--> ON
+  ON  (out=1) --k=0--> ON
+  ON  (out=1) --k=1--> OFF","Implement Moore state machine with two states.
+Reset active-high synchronous to state OFF.
+OFF (out=0) --j=0--> OFF.
+OFF (out=0) --j=1--> ON.
+ON (out=1) --k=0--> ON.
+ON (out=1) --k=1--> OFF.",Complete,"All functional requirements are preserved: interface, two-state Moore FSM behavior, and synchronous active-high reset to OFF. Non-functional wording removed."
+verilogeval_v2,50,"I would like you to implement a module named TopModule with the following
+interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  clk
+ - input  enable
+ - input  S
+ - input  A
+ - input  B
+ - input  C
+ - output Z
+
+The module should implement a circuit for an 8x1 memory, where writing to
+the memory is accomplished by shifting-in bits, and reading is ""random
+access"", as in a typical RAM. You will then use the circuit to realize a
+3-input logic function. First, create an 8-bit shift register with 8
+D-type flip-flops. Label the flip-flop outputs from Q[0]...Q[7]. The
+shift register input should be called S, which feeds the input of Q[0]
+(MSB is shifted in first). The enable input is synchronous active high
+and controls whether to shift. Extend the circuit to have 3 additional
+inputs A,B,C and an output Z. The circuit's behaviour should be as
+follows: when ABC is 000, Z=Q[0], when ABC is 001, Z=Q[1], and so on.
+Your circuit should contain ONLY the 8-bit shift register, and
+multiplexers. Assume all sequential logic is triggered on the positive
+edge of the clock.","Implement 8x1 memory with 8-bit shift register.
+- Shift register input S feeds Q[0] (MSB first).
+- Enable input controls shifting.
+- Output Z based on ABC:
+  - If ABC = 000, Z = Q[0]
+  - If ABC = 001, Z = Q[1]
+  - If ABC = 010, Z = Q[2]
+  - If ABC = 011, Z = Q[3]
+  - If ABC = 100, Z = Q[4]
+  - If ABC = 101, Z = Q[5]
+  - If ABC = 110, Z = Q[6]
+  - If ABC = 111, Z = Q[7]",Complete,"All functional requirements are preserved: module interface, 8-bit shift register behavior, synchronous active-high enable, Q[0]..Q[7] mapping, and ABC-based random-access output selection."
+resbench,24,Implement a Verilog module that performs a logical left shift on an 8-bit input by a variable shift amount.,Perform logical left shift on 8-bit input by variable shift amount.,Partial,"Preserves the core function, but omits the variable shift amount from the extracted requirements, which is important for code generation."
+resbench,22,Implement a Verilog module that subtracts one 8-bit signed integer from another. The output should be a 9-bit signed integer to handle underflow/overflow.,"Subtracts one 8-bit signed integer from another.
+Output 9-bit signed integer to handle underflow/overflow.",Complete,"All functional requirements are preserved: two 8-bit signed inputs, subtraction, and 9-bit signed output for overflow/underflow handling."
+verilogeval_v2,152,"I would like you to implement a module named TopModule with the following
+interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  in
+ - output out
+
+The module should behave like a wire.",Behavior like wire.,Complete,Preserves the module interface and functional behavior; only non-functional wording removed.
+resbench,40,Implement a Verilog module to compute the mean squared error (MSE) between two 4-element vectors.,Compute mean squared error (MSE) between two 4-element vectors.,Complete,Preserves the core functional requirement: compute MSE between two 4-element vectors.
+verilogeval_v2,64,"I would like you to implement a module named TopModule with the following
+interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  clk
+ - input  areset
+ - input  in
+ - output out
+
+The module should implement a Moore machine with the diagram described
+below:
+
+  B (1) --0--> A
+  B (1) --1--> B
+  A (0) --0--> B
+  A (0) --1--> A
+
+It should asynchronously reset into state B if reset if high.","Implement Moore machine.
+If areset high, reset to state B.
+A (0) --0--> B
+A (0) --1--> A
+B (1) --0--> A
+B (1) --1--> B",Complete,"All functional requirements are preserved: module I/O, Moore machine behavior, state outputs, transitions, and asynchronous reset to B."
+verilogeval_v2,139,"I would like you to implement a module named TopModule with the following
+interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - output one
+
+The module should always drive 1 (or logic high).",Always drive 1 (or logic high).,Partial,"The extraction preserves the key functional requirement, but it omits the module name TopModule and adds vague port-count comments not present in the original."
+resbench,17,"Write a Verilog module to compute the integer logarithm base 2 of x, where x is a signed 16-bit integer, and the output y is a signed 8-bit integer. If the input is smaller than 0, then set the output to 0.","Compute integer logarithm base 2 of x.
+If x < 0, set y to 0.",Complete,Preserves all functional requirements and I/O sizes; only non-functional formatting removed.
+resbench,12,"Design a Verilog module for a vending machine FSM with states IDLE, COLLECTING_COINS, and DISPENSING_ITEM. The machine should transition based on the input signals `coin_inserted` and `item_selected`.","Vending machine FSM with states IDLE, COLLECTING_COINS, and DISPENSING_ITEM.
+Transition based on input signals `coin_inserted` and `item_selected`.",Complete,All functional requirements are preserved: the FSM states and transition inputs are included; only formatting fluff was removed.
+verilogeval_v2,106,"I would like you to implement a module named TopModule with the following
+interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  x   (4 bits)
+ - input  y   (4 bits)
+ - output sum (5 bits)
+
+Implement a 4-bit adder with full adders. The output sum should include
+the overflow bit.","Implement 4-bit adder with full adders.
+Output sum includes overflow bit.",Complete,All functional requirements and port specifications are preserved; only non-functional formatting removed.
+resbench,48,"Implement a Verilog module for a basic block cipher using a Feistel network. The module should take an 8-bit input, split it into two 4-bit halves, and apply a single round of Feistel encryption using a simple round function (e.g., XOR with a fixed key). The workflow involves: 1. Splits an 8-bit input into two 4-bit halves. 2. Applies a round function. 3. Swap the left and right halves after encryption.","Split 8-bit input into two 4-bit halves.
+Apply single round of Feistel encryption using round function (e.g., XOR with fixed key).
+After encryption, swap left and right halves.",Complete,"All functional requirements are preserved: 8-bit input split into two 4-bit halves, single Feistel round with simple round function, and swapping halves after encryption."
+resbench,27,"Implement a pipelined 16-bit adder with a 2-stage pipeline. The first stage should compute the lower 8 bits, and the second stage should compute the upper 8 bits with carry propagation.","Compute lower 8 bits first.
+Compute upper 8 bits with carry propagation.",Complete,"Core functional requirements preserved: 16-bit pipelined adder, 2-stage split into lower and upper 8 bits with carry propagation."
+verilogeval_v2,154,"I would like you to implement a module named TopModule with the following
+interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  a
+ - input  b
+ - input  c
+ - input  d
+ - output out
+ - output out_n
+
+The module should implement the following circuit. Create two
+intermediate wires (named anything you want) to connect the AND and OR
+gates together. Note that the wire that feeds the NOT gate is really wire
+`out`, so you do not necessarily need to declare a third wire here.
+Notice how wires are driven by exactly one source (output of a gate), but
+can feed multiple inputs.
+
+The circuit is composed of two layers. The first layer, counting from the
+input, is two AND gates: one whose input is connected to a and b, and the
+second is connected to c and d. The second layer there is an OR gate to
+OR the two AND outputs, connected the output 'out'. Additionally, there
+is an inverted output 'out_n'.","Implement circuit with two intermediate wires.
+- First layer: two AND gates.
+  - One input connected to a AND b.
+  - Second input connected to c AND d.
+- Second layer: OR gate.
+  - Output of the first AND gate connected to input of the second OR gate.
+  - Output of the second OR gate connected to output 'out'.
+- Output 'out_n' is inverted output of the second OR gate.",Complete,"All functional requirements are preserved: module I/O, two ANDs feeding an OR, intermediate wires, and inverted out_n. Non-functional text is removed."
+verilogeval_v2,14,"I would like you to implement a module named TopModule with the following
+interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  sel   (3 bits)
+ - input  data0 (4 bits)
+ - input  data1 (4 bits)
+ - input  data2 (4 bits)
+ - input  data3 (4 bits)
+ - input  data4 (4 bits)
+ - input  data5 (4 bits)
+ - output out   (4 bits)
+);
+
+The module should implement a 6-to-1 multiplexer. When sel is between 0
+and 5, choose the corresponding data input. Otherwise, output 0. The data
+inputs and outputs are all 4 bits wide.","Implement 6-to-1 multiplexer.
+If sel between 0 and 5, choose corresponding data input; otherwise output 0.",Complete,All functional interface and mux behavior requirements are preserved; only formatting fluff removed.
+verilogeval_v2,54,"I would like you to implement a module named TopModule with the following
+interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  clk
+ - input  aresetn
+ - input  x
+ - output z
+
+The module should implement a Mealy-type finite state machine that
+recognizes the sequence ""101"" on an input signal named x. Your FSM should
+have an output signal, z, that is asserted to logic-1 when the ""101""
+sequence is detected. Your FSM should also have a negative edge triggered
+asynchronous reset. You may only have 3 states in your state machine.
+Your FSM should recognize overlapping sequences. Assume all sequential
+logic is triggered on the positive edge of the clock.","Implement Mealy-type finite state machine that recognizes sequence ""101"" on input signal x.
+Output signal z asserted to logic-1 when ""101"" sequence detected.
+Negative edge triggered asynchronous reset.
+Recognize overlapping sequences.
+Assume all sequential logic triggered on positive edge of clk.",Complete,"All functional requirements are preserved: ports, Mealy FSM for '101', Mealy output behavior, async active-low reset, overlapping detection, and posedge clocking. Only formatting was removed."
+verilogeval_v2,111,"I would like you to implement a module named TopModule with the following
+interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  A (2 bits)
+ - input  B (2 bits)
+ - output z
+
+The module should implement a circuit that has two 2-bit inputs A[1:0]
+and B[1:0], and produces an output z. The value of z should be 1 if A =
+B, otherwise z should be 0.","Implement circuit with two 2-bit inputs A[1:0] and B[1:0].
+Output z = 1 if A = B; otherwise z = 0.",Complete,"Preserves the module functionality and port widths; only removes non-functional wording and the explicit module name, which is not needed for behavior."
+verilogeval_v2,123,"I would like you to implement a module named TopModule with the following
+interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  in  (255 bits)
+ - output out (  8 bits)
+
+A ""population count"" circuit counts the number of '1's in an input
+vector. The module should implement a population count circuit for a
+255-bit input vector.","Implement population count circuit for 255-bit input vector.
+Count number '1's in input vector.",Complete,Preserves module I/O width and the full functional requirement to implement a 255-bit population count; only removed fluff and formatting.
+verilogeval_v2,74,"I would like you to implement a module named TopModule with the following
+interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  clk
+ - input  reset
+ - input  in (8 bits)
+ - output done
+
+The PS/2 mouse protocol sends messages that are three bytes long.
+However, within a continuous byte stream, it's not obvious where messages
+start and end. The only indication is that the first byte of each three
+byte message always has in[3]=1 (but in[3] of the other two bytes may be
+1 or 0 depending on data).
+
+The module should implement a finite state machine that will search for
+message boundaries when given an input byte stream. The algorithm we'll
+use is to discard bytes until we see one with in[3]=1. We then assume
+that this is byte 1 of a message, and signal the receipt of a message
+once all 3 bytes have been received (done). The FSM should signal done in
+the cycle immediately after the third byte of each message was
+successfully received. Reset should be active high synchronous. Assume
+all sequential logic is triggered on the positive edge of the clock.","Implement finite state machine for message boundaries.
+Discard bytes until in[3]=1.
+Signal receipt of message once all 3 bytes received (done).
+Assume first byte of each message always has in[3]=1.",Partial,"Preserves the core FSM behavior, inputs/outputs, and done timing, but omits important functional details: synchronous active-high reset, positive-edge clocking, and the requirement that done assert in the cycle immediately after the third byte is received."
+resbench,35,"Design a Verilog module that computes y= (x+2)^2 + (x+2)^2 + (x+2)^2, where x is a signed 8-bit integer and y is a signed 32-bit integer.",Computes y = (x + 2)^2 + (x + 2)^2 + (x + 2)^2.,Complete,"Preserves the full functional specification: signed 8-bit input, signed 32-bit output, and the exact computation."
+resbench,53,"Implement a Verilog module that simulates a carbon footprint calculator. The module should take three 8-bit inputs representing energy consumption (kWh), transportation distance (km), and waste production (kg). The output is a 16-bit unsigned integer representing the total carbon footprint, calculated as: Footprint = (energy * 0.85) + (distance * 0.2) + (waste * 0.1).","Simulate carbon footprint calculator.
+Calculate footprint = (energy * 0.85) + (distance * 0.2) + (waste * 0.1).",Complete,"Preserves all functional requirements: three 8-bit inputs, 16-bit output, and the exact footprint formula; only minor formatting changes."
+resbench,39,"Implement a Verilog module to perform a single step of gradient descent for the weight update. The inputs are the gradient, learning rate, and current weight. The output should be the updated weight.","Perform single step of gradient descent for weight update.
+Output updated weight = current weight - (gradient * learning rate).",Complete,Preserves the full functional requirement and exact update formula; only non-functional formatting was removed.
